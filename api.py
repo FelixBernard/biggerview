@@ -293,6 +293,38 @@ def update_diary():
         
         return jsonify({"status": "ok"})
     
+@api.route('add_all', methods=['POST'])
+def add_all():
+    if request.method == 'POST':
+        temp_user, response = set_up_user(request, make_response(""))
+        data = request.get_json()
+        entry_id = datetime.strptime(data.get('id'), "%a, %d.%m.%Y").date()
+        field = data.get('field')
+        value = data.get('value')
+        print(entry_id, field, value, type(entry_id))
+        # Sicherheit: Nur bestimmte Spalten dürfen geändert werden
+        allowed_fields = ['diarytext', 'flags', 'sleepid', 'eatid']
+        if field not in allowed_fields:
+            return jsonify({"status": "err", "msg": "Ungültiges Feld"}), 400
+
+        # Falls das Feld 'date' ist, konvertieren wir es für SQL ---- Date darf nicht geändert werden
+        # if field == 'date':
+        #     try:
+        #         value = datetime.strptime(value, "%a, %d-%m-%Y").date()
+        #     except ValueError:
+        #         return jsonify({"status": "err", "msg": "Falsches Datumsformat"}), 400
+
+        # SQL Update ausführen
+        query = f"INSERT INTO diary VALUES (%s, %s, %s, 'none', 1, 1) ON DUPLICATE KEY UPDATE {field} = %s"
+        # Hinweis: Falls dein Primary Key nicht 'date' ist, nimm hier die entsprechende ID-Spalte
+
+        err = sql.insert_query(query, (value, entry_id, temp_user.id))
+
+        if err:
+            return jsonify({"status": "err"}), 500
+        
+        return jsonify({"status": "ok"})
+    
 
 @api.route("get_banks", methods = ['POST'])
 def api_get_banks():

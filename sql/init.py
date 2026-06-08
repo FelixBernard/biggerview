@@ -42,7 +42,7 @@ def create_temp_path_table():
     init_query("CREATE TABLE IF NOT EXISTS temppath (id int, time_stemp TIMESTEMP)")
 
 def create_diary_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, flags text, sleepid int, eatid int)")
+    init_query(f"CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, flags text, sleepid int, eatid int, PRIMARY KEY (user_id, date))")
 
 def create_eat_table():
     init_query(f"CREATE TABLE IF NOT EXISTS eat (user_id int, date DATE, eatid int, weight float)")

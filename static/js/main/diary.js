@@ -1,5 +1,6 @@
 const button_show = document.getElementById('show-diary');
 const button_today = document.getElementById('today');
+const button_add_all = document.getElementById('add-all');
 var before_db = "";
 var offset = 0;
 
@@ -149,6 +150,26 @@ button_today.addEventListener('click', (event) => {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({ "offset": offset})
+    })
+    .then(response => response.json())
+    .then(data => {
+        button_show.click();
+    })
+    .catch(error => console.error('Error:', error));
+});
+
+
+button_add_all.addEventListener('click', (event) => {
+    event.preventDefault();
+    
+    const link = window.origin +'/api/add_all';
+    
+    fetch(link, {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        }
     })
     .then(response => response.json())
     .then(data => {
