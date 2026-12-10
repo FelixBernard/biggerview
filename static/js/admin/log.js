@@ -15,7 +15,7 @@ button_show.addEventListener('click', (event) => {
     //     before_db = db
     // }
     
-    const link = window.origin +'/api/nimda/iaw34nef/log';
+    const link = window.origin +'/api/admin/log';
     
     fetch(link, {
         method: 'POST',

@@ -5,6 +5,10 @@ from sql.sql import init_query # type: ignore
 #def create_database(name) -> bool:
 #    init_query(f"CREATE DATABASE {name}", main_db_minus_database)
 
+'''
+Essancal
+'''
+
 def create_system_table() -> bool:
     init_query("CREATE TABLE IF NOT EXISTS bvsystem (adminkey text, salt text, adminprefix text)")
 
@@ -35,11 +39,7 @@ def create_general_admin_session_id_table() -> bool:
 def create_general_admin_key_table():
     init_query("CREATE TABLE IF NOT EXISTS adminveri (id int, veri text, active bool, time_stemp	text)")
 
-def create_data_table(user, name) -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS data (amount float, bankkonto float, day int, month int, year int, info text, full_year text, transsaction_id int)")
 
-def create_temp_path_table():
-    init_query("CREATE TABLE IF NOT EXISTS temppath (id int, time_stemp TIMESTEMP)")
 
 def create_diary_table():
     init_query(f"CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, flags text, sleepid int, eatid int, PRIMARY KEY (user_id, date))")
@@ -56,11 +56,22 @@ def create_mealocc_table():
 def create_sleep_table():
     init_query(f"CREATE TABLE IF NOT EXISTS sleep (user_id int, date DATE, sleeptime float, sleepid int)")
 
+'''
+Bank
+'''
+
 def create_bank_table():
     init_query(f"CREATE TABLE IF NOT EXISTS bank (user_id int, date DATE, timestemp TIMESTAMP, bankid int not null Auto_increment, bankkonto text, flags text, info text, amount float, PRIMARY KEY (bankid))")
 
 def create_transaction_table():
     init_query(f"CREATE TABLE IF NOT EXISTS transfer (user_id int, date DATE, timestemp TIMESTAMP, transferid int not null Auto_increment, amount float, bankid int, flags text, info text, PRIMARY KEY (transferid))")
+
+def create_data_table(user, name) -> bool:
+    init_query("CREATE TABLE IF NOT EXISTS data (amount float, bankkonto float, day int, month int, year int, info text, full_year text, transsaction_id int)")
+
+'''
+Skills
+'''
 
 def create_skills_table():
     init_query(f"CREATE TABLE IF NOT EXISTS skills (user_id int, skilltext text, score int)")
@@ -72,6 +83,13 @@ def create_skills_table():
 def create_member_folder(id):
     os.makedirs(f'data/user/individual/m{id}')
 
+
+'''
+System
+'''
+
+def create_temp_path_table():
+    init_query("CREATE TABLE IF NOT EXISTS temppath (id int, time_stemp TIMESTEMP)")
 
 def create_blocked_ip_table():
     init_query("CREATE TABLE IF NOT EXISTS blockedip (id int not null Auto_increment, ip text, time_stemp text, PRIMARY KEY (id))")

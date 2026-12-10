@@ -236,7 +236,7 @@ func SendAPIRequest(apiReq APIRequest) error {
 func TestMultipleAPIRequests() {
 	requests := []APIRequest{
 		{
-			URL:            "http://localhost:8080/api/nimda/283bf3/login",
+			URL:            "http://localhost:8080/api/admin/login",
 			JSONPayload:    map[string]string{"e-mail": "febernard.business@web.de", "password": "123"},
 			CookieName:     "key",
 			CookieValue:    "a",
@@ -250,7 +250,7 @@ func TestMultipleAPIRequests() {
 			Checkcookie:    false,
 		},
 		{
-			URL:                 "http://localhost:8080/api/nimda/283bf3/login",
+			URL:                 "http://localhost:8080/api/admin/login",
 			JSONPayload:         map[string]string{"e-mail": "febernard2111@gmail.com", "password": "123"},
 			CookieName:          "joo",
 			CookieValue:         "b",

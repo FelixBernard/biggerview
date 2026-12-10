@@ -88,7 +88,7 @@ def login():
 def admin():
     tmp_user, response = set_up_user(request, make_response(""))
     if tmp_user.rank == "admin" and type(tmp_user) == Admin:
-        response.set_data(render_template("nimda/nimda.html", user=tmp_user))
+        response.set_data(render_template("admin/admin.html", user=tmp_user))
         return response
     else:
         abort(404)
@@ -100,7 +100,7 @@ def secret():
     tmp_user, response = set_up_user(request, make_response(""))
     if tmp_user.rank != "admin":
         abort(404)
-    response.set_data(render_template("nimda/log.html", user=tmp_user))
+    response.set_data(render_template("admin/log.html", user=tmp_user))
     insert_log(time=datetime.now(timezone.utc), kind="INFO", status="passed", mas="secret page accessed {ip: " + request.access_route[0] + ", cf-ip: " + str(request.headers.get('Cf-Connecting-Ip')) + "} as admin with code: " + code)
     return response
 

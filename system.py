@@ -37,6 +37,8 @@ def init_server(set_admin_manually:bool=True):
 
     create_admin = False
     config, err = sql.universel_db_query("SELECT * FROM bvsystem", False, None)
+    print(err)
+    print("config" + str(config))
     if len(config) != 0:
         Config.SALT = config[0]["salt"]
         Config.ADMIN_KEY = config[0]["adminkey"]

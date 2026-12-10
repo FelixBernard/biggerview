@@ -12,7 +12,7 @@ path_button.addEventListener('click', function() {
 
     // Funktion zum Laden der Daten
     function get_data_from_db() {
-        const link = window.origin + '/api/nimda/iaw34nef/requests';
+        const link = window.origin + '/api/admin/requests';
 
         fetch(link, {
             method: 'POST',
@@ -49,7 +49,7 @@ activity_button.addEventListener('click', function() {
 
     // Funktion zum Laden der Daten
     function get_data_from_db() {
-        const link = window.origin + '/api/nimda/iaw34nep/activity';
+        const link = window.origin + '/api/admin/activity';
 
         fetch(link, {
             method: 'POST',
@@ -84,12 +84,12 @@ relaod_button.addEventListener('click', function() {
         myChart.destroy();
     }
 
-    temp_path = path_button.classList.contains('active') ? '/api/nimda/iaw34nef/requests' : '/api/nimda/iaw34nep/activity';
+    temp_path = path_button.classList.contains('active') ? '/api/admin/requests' : '/api/admin/activity';
     temp_type = path_button.classList.contains('active') ? 'bar' : 'line';
 
     get_data_from_db(temp_path);
 
-    y = temp_path === '/api/nimda/iaw34nef/requests' ? {
+    y = temp_path === '/api/admin/requests' ? {
         beginAtZero: true,
         type: 'logarithmic'
     } : {
