@@ -20,7 +20,7 @@
 }
 
 .ranking-row:hover, .ranking-row.selected {
-    background-color: var(--accent);
+    background-color: var(--surface-hover);
 }
 
 .ranking-row.few {

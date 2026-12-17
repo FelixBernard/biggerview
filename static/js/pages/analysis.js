@@ -141,7 +141,7 @@ function show_scatter(feature) {
     if (scatter_chart) scatter_chart.destroy();
     scatter_chart = new Chart(document.getElementById('scatter-chart'), {
         type: 'scatter',
-        data: {datasets: [{data: points, backgroundColor: color('--positive') + 'aa', borderColor: color('--card'), borderWidth: 2, pointRadius: 5, pointHoverRadius: 7}]},
+        data: {datasets: [{data: points, backgroundColor: color('--positive') + 'aa', borderColor: color('--surface-solid'), borderWidth: 2, pointRadius: 5, pointHoverRadius: 7}]},
         options: {
             maintainAspectRatio: false,
             plugins: {
