@@ -10,9 +10,11 @@
     <meta name="msapplication-navbutton-color" content="#F1ECFE">
     <title>BiggerView</title>
     <link rel="icon" href="{{ url_for('static', filename='img/main.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <script src="{{ url_for('static', filename='js/main/common.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/main/menu.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <script src="{{ url_for('static', filename='js/lib/common.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/lib/menu.js') }}" defer></script>
+    {% block head %}{% endblock %}
 </head>
     <body>
         <nav id="navbar">

@@ -1,5 +1,8 @@
-{% extends "main/overlay.html" %} {% block content %}
-<script src="{{ url_for('static', filename='js/main/sleep.js') }}" defer></script>
+{% extends "main/overlay.html" %}
+{% block head %}
+    <script src="{{ url_for('static', filename='js/pages/sleep.js') }}" defer></script>
+{% endblock %}
+{% block content %}
 <div class="page-header">
     <div>
         <h1>Sleep</h1>

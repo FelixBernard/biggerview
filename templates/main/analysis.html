@@ -1,6 +1,10 @@
-{% extends "main/overlay.html" %} {% block content %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
-<script src="{{ url_for('static', filename='js/main/analysis.js') }}" defer></script>
+{% extends "main/overlay.html" %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/analysis.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/pages/analysis.js') }}" defer></script>
+{% endblock %}
+{% block content %}
 <div class="page-header">
     <div>
         <h1>Analyse</h1>

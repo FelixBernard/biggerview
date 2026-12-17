@@ -7,7 +7,7 @@ let offset = 0;
 
 function save_field(input, date, field) {
     post('/api/update_diary', {"date": date, "field": field, "value": input.value})
-    .then(data => flash(input, data.status === 'ok'))
+    .then(data => flash(input, data.body.status === 'ok'))
     .catch(error => {
         flash(input, false);
         console.error('Fehler beim Speichern:', error);

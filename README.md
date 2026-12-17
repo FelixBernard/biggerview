@@ -36,4 +36,17 @@ On first start the tables are created and an admin `admin@admin.com` / `admin` i
 
 # Technical Deepdive
 
-not yet
+```
+main.py             Flask app, registriert views und api
+views.py            Seiten
+api/                JSON-Endpoints unter /api, ein Modul pro Bereich
+  helpers.py        Login-Decorator, Eingaben prüfen, Antworten
+analysis/           Auswertung: rows.py baut die Tabelle pro Nacht, stats.py rechnet
+sql/                db.py Verbindung, init.py Tabellen, sql.py Nutzer und Logs
+scripts/, user/     Login, Sessions, Hilfsfunktionen
+static/js/lib/      von allen Seiten genutzt (post, Menü)
+static/js/pages/    ein Skript pro Seite
+static/css/         base.css, components.css, pages/ für einzelne Seiten
+```
+
+`night.date` ist der Tag, an dem man aufgewacht ist. Was den Schlaf beeinflusst, steht also beim Vortag.

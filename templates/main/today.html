@@ -1,5 +1,8 @@
-{% extends "main/overlay.html" %} {% block content %}
-<script src="{{ url_for('static', filename='js/main/today.js') }}" defer></script>
+{% extends "main/overlay.html" %}
+{% block head %}
+    <script src="{{ url_for('static', filename='js/pages/today.js') }}" defer></script>
+{% endblock %}
+{% block content %}
 <div class="page-header">
     <div>
         <h1 id="track-title">Heute</h1>
