@@ -1,93 +1,12 @@
-from flask import Blueprint, render_template, request, jsonify, make_response, send_file, send_from_directory, current_app, abort
-from werkzeug.utils import secure_filename
-#from scripts.cookie_man import handle_client_cookie
-#from classes.user import User, Admin, Member, Client, delete_user
+from flask import Blueprint, request, jsonify, make_response, abort
 import sql.sql as sql
 from datetime import datetime, timezone, timedelta
 from scripts.func import hash_in, create_post_response, generate_confirmation_code
-#from scripts.print_in_file import print_in_file
-from scripts.security import prevent_sql_inqeckt, send_email, is_blocked
 from user.user import Admin, Member
-from scripts.user_setup import *
-from server_config import *
-
-UPLOAD_FOLDER = '/static/pictures/'
-ALLOWED_EXTENSIONS = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif'}
-
-PRIMARY_KEYS = {
-    "admin": "email",
-    "adminsession": "session_id",
-    "adminveri": "veri",
-    "member": "email",
-    "membersession": "session_id",
-    "user": "email",
-    "eat": "id",
-    "sleep": "id",
-    "bank": "id",
-    "blockedip": "ip",
-    "log": "time"
-}
-
-TABLES = {
-    "admin": ["email", "ip", "entry_date", "name", "second_name"],
-    "adminsession": ["session_id", "ip", "time_stemp"],
-    "adminveri": ["veri", "active", "time_stemp"],
-    "member": ["email", "ip", "entry_date", "first_name", "last_name", "street", "house_number", "town", "town_number", "country"],
-    "membersession": ["session_id", "ip", "time_stemp"],
-    "user": ["email", "password"],
-    "blockedip": ["ip", "time_stemp"],
-    "log": ["time", "kind", "status", "massage"]
-}
+from scripts.user_setup import set_up_user
+from config import Config
 
 api = Blueprint(__name__, "api")
-
-def allowed_file(filename):
-    return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
-
-def is_admin(request) -> bool:
-    # key = request.cookies.get(ADMIN_KEY)
-    key = None
-    cookie = request.cookies.get('user')
-    if key == None:
-        return False
-    
-    idk, err_ak = sql.search_for_admin_key(key)
-    idc, err_ac = sql.search_for_admin_cookie(cookie)
-    if err_ak or err_ac:
-        return False
-    if idk != None:
-        if idk == idc:
-            return True
-        else:
-            return False
-    else:
-        return False
-    
-@api.before_request
-def before_request():
-    # if request.access_route[0] != '79.192.157.46':
-    #     return 'Access dinied', 503
-    # if current_app.config['DEEP_SHUTTING_DOWN']:
-    #    return 'Server is shutting down...', 503
-    #if is_blocked(request.access_route[0]):
-    #    return 'Acces dinied', 403
-    # if current_app.config['SHUTTING_DOWN']:
-    #     admin = is_admin(request)
-    #     if admin: #or request.access_route[0] == '79.192.156.158':     {request.remote_addr}
-    #         pass
-    #     else:
-    #         return 'Server is shutting down...', 503
-    # else:
-    #     urs:str = str(request.url_rule)
-    #     if 'admin' in urs or 'api/download' in urs:
-    #         if is_admin(request):
-    #             pass
-    #         else:
-    #             return make_response(render_template("error/not_found.html"))
-    #     else:
-    #         pass
-    pass
 
 @api.route("login", methods = ['POST'])
 def api_login():
@@ -225,141 +144,68 @@ def api_activity():
 
 @api.route("diary", methods = ['POST'])
 def api_diary():
-    if request.method == 'POST':
-        temp_user, response = set_up_user(request, make_response(""))
-        try:
-            data = request.get_json()
-            offset = int(data['offset'])
-            liste, err = sql.universel_db_query(f"SELECT date, diarytext, flags, sleepid, eatid FROM diary where user_id = %s order by date desc limit 50 offset %s", True, (temp_user.id, offset*50))
-            if err:
-                return jsonify(create_post_response('err', masg)), 400
-            try:
-                for entry in liste[1:]:
-                    entry['date'] = entry['date'].strftime('%a, %d.%m.%Y')
-            except:
-                print('could not format date')
-            masg = {
-                "primary_key": "date",
-                "datas": liste
-            }
-            return jsonify(create_post_response('ok', masg)), 200
-        except Exception as e:
-            # sql.insert_log(datetime.now(timezone.utc), 'api_log', 'err', 'Es konnte keine datenbank gefunden werden')
-            liste = []
-            return jsonify(create_post_response(f'err', e)), 403
-        
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    try:
+        offset = int(request.get_json()['offset'])
+    except (TypeError, KeyError, ValueError):
+        return jsonify(create_post_response('err', 'offset fehlt')), 400
+    liste, err = sql.universel_db_query("SELECT date, diarytext, flags, sleepid, eatid FROM diary where user_id = %s order by date desc limit 50 offset %s", True, (temp_user.id, offset*50))
+    if err:
+        return jsonify(create_post_response('err', [])), 500
+    for entry in liste[1:]:
+        entry['date'] = entry['date'].strftime('%a, %d.%m.%Y')
+    masg = {
+        "primary_key": "date",
+        "datas": liste
+    }
+    return jsonify(create_post_response('ok', masg)), 200
+
 @api.route("today", methods = ['POST'])
 def api_today():
-    if request.method == 'POST':
-        temp_user, response = set_up_user(request, make_response(""))
-        try:
-            err = sql.insert_diary(date=datetime.now().date(), user_id=temp_user.id, diarytext="Heute", flags="none", sleepid=1, eatid=1)
-            if err:
-                return jsonify(create_post_response('err', [])), 400
-            return jsonify(create_post_response('ok', [])), 200
-        except Exception as e:
-            # sql.insert_log(datetime.now(timezone.utc), 'api_log', 'err', 'Es konnte keine datenbank gefunden werden')
-            return jsonify(create_post_response(f'err', e)), 403
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    err = sql.insert_diary(date=datetime.now().date(), user_id=temp_user.id, diarytext="Heute", flags="none", sleepid=1, eatid=1)
+    if err:
+        return jsonify(create_post_response('err', [])), 400
+    return jsonify(create_post_response('ok', [])), 200
 
 @api.route('update_diary', methods=['POST'])
 def update_diary():
-    if request.method == 'POST':
-        temp_user, response = set_up_user(request, make_response(""))
-        data = request.get_json()
-        entry_id = datetime.strptime(data.get('id'), "%a, %d.%m.%Y").date()
-        field = data.get('field')
-        value = data.get('value')
-        print(entry_id, field, value, type(entry_id))
-        # Sicherheit: Nur bestimmte Spalten dürfen geändert werden
-        allowed_fields = ['diarytext', 'flags', 'sleepid', 'eatid']
-        if field not in allowed_fields:
-            return jsonify({"status": "err", "msg": "Ungültiges Feld"}), 400
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    data = request.get_json()
+    entry_id = datetime.strptime(data.get('id'), "%a, %d.%m.%Y").date()
+    field = data.get('field')
+    value = data.get('value')
+    # Nur bestimmte Spalten dürfen geändert werden, date ist Teil des Primary Keys
+    allowed_fields = ['diarytext', 'flags', 'sleepid', 'eatid']
+    if field not in allowed_fields:
+        return jsonify({"status": "err", "msg": "Ungültiges Feld"}), 400
 
-        # Falls das Feld 'date' ist, konvertieren wir es für SQL ---- Date darf nicht geändert werden
-        # if field == 'date':
-        #     try:
-        #         value = datetime.strptime(value, "%a, %d-%m-%Y").date()
-        #     except ValueError:
-        #         return jsonify({"status": "err", "msg": "Falsches Datumsformat"}), 400
+    err = sql.insert_query(f"UPDATE diary SET {field} = %s WHERE date = %s AND user_id = %s", (value, entry_id, temp_user.id))
+    if err:
+        return jsonify({"status": "err"}), 500
+    return jsonify({"status": "ok"})
 
-        # SQL Update ausführen
-        query = f"UPDATE diary SET {field} = %s WHERE date = %s AND user_id = %s"
-        # Hinweis: Falls dein Primary Key nicht 'date' ist, nimm hier die entsprechende ID-Spalte
-
-        err = sql.insert_query(query, (value, entry_id, temp_user.id))
-
-        if err:
-            return jsonify({"status": "err"}), 500
-        
-        return jsonify({"status": "ok"})
-    
 @api.route('add_all', methods=['POST'])
 def add_all():
-    if request.method == 'POST':
-        temp_user, response = set_up_user(request, make_response(""))
-        data = request.get_json()
-        entry_id = datetime.strptime(data.get('id'), "%a, %d.%m.%Y").date()
-        field = data.get('field')
-        value = data.get('value')
-        print(entry_id, field, value, type(entry_id))
-        # Sicherheit: Nur bestimmte Spalten dürfen geändert werden
-        allowed_fields = ['diarytext', 'flags', 'sleepid', 'eatid']
-        if field not in allowed_fields:
-            return jsonify({"status": "err", "msg": "Ungültiges Feld"}), 400
+    """Legt alle fehlenden Tage vom letzten Eintrag bis heute an."""
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    last, err = sql.universel_db_query("SELECT max(date) AS last FROM diary WHERE user_id = %s", False, (temp_user.id,))
+    if err:
+        return jsonify({"status": "err"}), 500
 
-        # Falls das Feld 'date' ist, konvertieren wir es für SQL ---- Date darf nicht geändert werden
-        # if field == 'date':
-        #     try:
-        #         value = datetime.strptime(value, "%a, %d-%m-%Y").date()
-        #     except ValueError:
-        #         return jsonify({"status": "err", "msg": "Falsches Datumsformat"}), 400
-
-        # SQL Update ausführen
-        query = f"INSERT INTO diary VALUES (%s, %s, %s, 'none', 1, 1) ON DUPLICATE KEY UPDATE {field} = %s"
-        # Hinweis: Falls dein Primary Key nicht 'date' ist, nimm hier die entsprechende ID-Spalte
-
-        err = sql.insert_query(query, (value, entry_id, temp_user.id))
-
+    today = datetime.now().date()
+    day = last[0]['last'] + timedelta(days=1) if last[0]['last'] else today
+    while day <= today:
+        err = sql.insert_query("INSERT IGNORE INTO diary VALUES (%s, %s, 'Heute', 'none', 1, 1)", (temp_user.id, day))
         if err:
             return jsonify({"status": "err"}), 500
-        
-        return jsonify({"status": "ok"})
-    
-
-@api.route("get_banks", methods = ['POST'])
-def api_get_banks():
-    if request.method == 'POST':
-        temp_user, response = set_up_user(request, make_response(""))
-        try:
-            liste, err = sql.universel_db_query(f"Select bankid, bankkonto from bank where user_id = %s", False, (temp_user.id,))
-            if err:
-                return jsonify(create_post_response('err', [])), 400
-            masg = {
-                "datas": liste
-            }
-            return jsonify(create_post_response('ok', masg)), 200
-        except Exception as e:
-            # sql.insert_log(datetime.now(timezone.utc), 'api_log', 'err', 'Es konnte keine datenbank gefunden werden')
-            liste = []
-            return jsonify(create_post_response(f'err', e)), 403
-
-    
-# @api.route("admin/db/<db>", methods= ['POST'])
-# def api_db(db:str):
-#     if request.method == 'POST':
-#         temp_user, boo = set_up_user(request, make_response(render_template("admin/a_profile.html")), False)
-#         if temp_user.rank == 'admin':
-#             try:
-#                 data = request.get_json()
-#                 offset = int(data['offset'])
-#                 liste, err = sql.return_show_all(db, 50, offset*50)
-#                 masg = {
-#                     "primary_key": PRIMARY_KEYS[db],
-#                     "datas": liste
-#                 }
-#                 if err:
-#                     return jsonify(create_post_response('err', masg)), 400
-#                 return jsonify(create_post_response('ok', masg)), 200
-#             except:
-#                 print_in_file('ERR', 'exe', 'Es konnte keine datenbank gefunden werden')
-#                 return jsonify(create_post_response('err', liste)), 403
+        day += timedelta(days=1)
+    return jsonify({"status": "ok"})

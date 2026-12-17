@@ -1,4 +1,4 @@
-!/bin/bash
+#!/bin/bash
 
 export DB_HOST=localhost
 export DB_USER=dein_lokaler_mysql_benutzer

@@ -1,6 +1,4 @@
 from datetime import datetime
-import sys
-import os
 import sql.init as init_files
 import sql.sql as sql
 from user.user import Admin
@@ -23,8 +21,6 @@ def init_server(set_admin_manually:bool=True):
     init_files.create_meal_table()
     init_files.create_mealocc_table()
     init_files.create_sleep_table()
-    init_files.create_bank_table()
-    init_files.create_transaction_table()
     init_files.create_skills_table()
     
     # System Datenbanken
@@ -37,8 +33,6 @@ def init_server(set_admin_manually:bool=True):
 
     create_admin = False
     config, err = sql.universel_db_query("SELECT * FROM bvsystem", False, None)
-    print(err)
-    print("config" + str(config))
     if len(config) != 0:
         Config.SALT = config[0]["salt"]
         Config.ADMIN_KEY = config[0]["adminkey"]
@@ -61,35 +55,6 @@ def init_server(set_admin_manually:bool=True):
             new_prep_admin()
             print("Admin angelegt (preparation)")
 
-def init_data_folder():
-    try:
-        os.makedirs('data/user/individual')
-        os.makedirs('data/user/general')
-        os.makedirs('data/shop')
-    except:
-        pass
-
-def delete_all_dbs():
-    import shutil
-
-    if os.path.exists('data/user/general'):
-        shutil.rmtree('data/user/general')
-    if os.path.exists('data/user/individual'):
-        shutil.rmtree('data/user/individual')
-
-    os.mkdir('data/user/general')
-    os.mkdir('data/user/individual')
-    open('data/user/general/track.txt', 'a').close()
-    open('data/user/individual/track.txt', 'a').close()
-
-def all_session():
-    while ((i := input('rank zum printen(quit zum beenden): ')) != 'quit'):
-        sql.show_all(i)
-
-def ss():
-    cookie = input('cookie to search: ')
-    print(sql.search_for_client_cookie(cookie))
-    
 def new_admin():
     e_mail = input('lege eine Admin email fest: ')
     password = input('lege ein Admin password fest: ')
@@ -105,9 +70,6 @@ def new_prep_admin():
     admin.set_new_admin(first=True)
     sql.insert_general_user_table(admin.email, hash_in(f'{password}{Config.SALT}'))
     print(f"Admin angelegt mit Email: {e_mail} und Passwort: {password}")
-
-def try_info():
-    sql.tryyy_info()
 
 def sql_query():
     while ((x := input('Init/Insert/Delete -> 1 || Select -> 2 || quit -> abbruch: ')) != 'quit'):
@@ -131,54 +93,8 @@ def sql_query():
         else:
             print('error')
 
-def show_pic():
-    files = os.listdir('static/pictures')
-    for file in files:
-        print(file)
-
-def delete_pic():
-    file = input('Welches Bild möchtest du löschen? ')
-    try:
-        os.remove(f'static/pictures/{file}')
-        print(f'File {file} gelöscht')
-    except:
-        print('Es hat nicht geklappt')
-
-def new_news():
-    news = input("Was ist die neue News: ")
-    id, err = sql.get_news('id')
-    sql.insert_query(f"Insert into news values ({id+1}, '{news}')")
-
-def overview():
-    print("Clientsessions:")
-    print(sql.universel_db_query(f"SELECT * FROM clientsession"))
-    print("Adminsessions:")
-    print(sql.universel_db_query(f"SELECT * FROM adminsession"))
-    print("Adminveri:")
-    print(sql.universel_db_query(f"SELECT * FROM adminveri"))
-    print("Admins:")
-    print(sql.universel_db_query(f"SELECT * FROM admin"))
-
-def add_bank():
-    user_id = int(input("User ID: "))
-    date_str = input("Date (TT-MM-JJJJ): ")
-    try:
-        formatted_date = datetime.strptime(date_str, "%d-%m-%Y").date()
-        amount = float(input("Amount: "))
-        bankkonto = input("Bankkonto: ")
-        flags = input("Flags: ")
-        info = input("Info: ")
-        
-        sql.init_query("INSERT INTO bank (user_id, bankkonto, amount, flags, info) VALUES (%s, %s, %s, %s, %s)",
-            (user_id, bankkonto, amount, flags, info)
-        )
-        print("Bank entry added.")
-        
-    except Exception as e:
-        print("Fehler:", e)
-
 def add_diary_entry():
-    while (x := input("Möchten Sie einen Tagebucheintrag hinzufügen? (ja/nein): ")) != 'nein':
+    while input("Möchten Sie einen Tagebucheintrag hinzufügen? (ja/nein): ") != 'nein':
         user_id = int(input("User ID: "))
         date_str = input("Date (TT-MM-JJJJ): ")
         
@@ -201,22 +117,11 @@ def add_diary_entry():
 if __name__ == '__main__':
     dic = {
         'init server': init_server,
-        'init data folder(not needet)': init_data_folder,
-        'all session': all_session,
-        'search': ss,
-        'all': all,
         'new admin': new_admin,
         'new prep admin': new_prep_admin,
-        'delete dbs': delete_all_dbs,
-        'try_info': try_info,
         'query': sql_query,
-        'bilder anzeigen': show_pic,
-        'bild loschen': delete_pic,
-        'new news': new_news,
-        'overview': overview,
         'reqestlog': lambda: print(sql.universel_db_query("SELECT DATE_FORMAT(STR_TO_DATE(time, '%Y-%m-%d %H:%i:%s.%f'), '%Y-%m-%d %H:00:00') AS hour, COUNT(*) AS request_count FROM requestlog WHERE STR_TO_DATE(time, '%Y-%m-%d %H:%i:%s.%f') >= DATE_SUB(NOW(), INTERVAL 7 DAY) GROUP BY hour ORDER BY hour")),
-        'add diary entry': add_diary_entry,
-        'add bank': add_bank
+        'add diary entry': add_diary_entry
     }
     while ((i := input('aktion(quit zum beenden): ')) != 'quit'):
         if i in dic:

@@ -1,9 +1,4 @@
-import os
-from sql.sql import init_query # type: ignore
-# from sql.db_connector import main_db_plus_database
-
-#def create_database(name) -> bool:
-#    init_query(f"CREATE DATABASE {name}", main_db_minus_database)
+from sql.sql import init_query
 
 '''
 Essancal
@@ -40,56 +35,31 @@ def create_general_admin_key_table():
     init_query("CREATE TABLE IF NOT EXISTS adminveri (id int, veri text, active bool, time_stemp	text)")
 
 
-
 def create_diary_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, flags text, sleepid int, eatid int, PRIMARY KEY (user_id, date))")
+    init_query("CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, flags text, sleepid int, eatid int, PRIMARY KEY (user_id, date))")
 
 def create_eat_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS eat (user_id int, date DATE, eatid int, weight float)")
+    init_query("CREATE TABLE IF NOT EXISTS eat (user_id int, date DATE, eatid int, weight float)")
 
 def create_meal_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS meal (user_id int, eatid int, mealid int, weight float)")
+    init_query("CREATE TABLE IF NOT EXISTS meal (user_id int, eatid int, mealid int, weight float)")
 
 def create_mealocc_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS mealocc (mealid int, name text, kcal float, carbs float, protein float, fat float)")
+    init_query("CREATE TABLE IF NOT EXISTS mealocc (mealid int, name text, kcal float, carbs float, protein float, fat float)")
 
 def create_sleep_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS sleep (user_id int, date DATE, sleeptime float, sleepid int)")
-
-'''
-Bank
-'''
-
-def create_bank_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS bank (user_id int, date DATE, timestemp TIMESTAMP, bankid int not null Auto_increment, bankkonto text, flags text, info text, amount float, PRIMARY KEY (bankid))")
-
-def create_transaction_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS transfer (user_id int, date DATE, timestemp TIMESTAMP, transferid int not null Auto_increment, amount float, bankid int, flags text, info text, PRIMARY KEY (transferid))")
-
-def create_data_table(user, name) -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS data (amount float, bankkonto float, day int, month int, year int, info text, full_year text, transsaction_id int)")
+    init_query("CREATE TABLE IF NOT EXISTS sleep (user_id int, date DATE, sleeptime float, sleepid int)")
 
 '''
 Skills
 '''
 
 def create_skills_table():
-    init_query(f"CREATE TABLE IF NOT EXISTS skills (user_id int, skilltext text, score int)")
-
-# def create_user_log_db(rank:chr, id) -> bool:
-#     with sqlite3.connect('data/user/individual/'+rank+id+'/invoice'+id+'.db') as database:
-#         database.execute("CREATE TABLE user (ip text, time_stemp text, side text)")
-
-def create_member_folder(id):
-    os.makedirs(f'data/user/individual/m{id}')
-
+    init_query("CREATE TABLE IF NOT EXISTS skills (user_id int, skilltext text, score int)")
 
 '''
 System
 '''
-
-def create_temp_path_table():
-    init_query("CREATE TABLE IF NOT EXISTS temppath (id int, time_stemp TIMESTEMP)")
 
 def create_blocked_ip_table():
     init_query("CREATE TABLE IF NOT EXISTS blockedip (id int not null Auto_increment, ip text, time_stemp text, PRIMARY KEY (id))")
