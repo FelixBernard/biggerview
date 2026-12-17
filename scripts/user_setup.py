@@ -1,8 +1,5 @@
 from user.user import Admin, Member, Client
-from server_config import *
 from sql import sql
-from datetime import datetime, timedelta
-# from server_config_temp import *
 from config import Config
 
 def set_up_user(request, response):

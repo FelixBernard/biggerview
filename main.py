@@ -3,8 +3,6 @@ import os
 from views import views
 from api import api
 import system
-# from config import Config
-from sql.sql import universel_db_query
 
 app = flask.Flask(__name__)
 

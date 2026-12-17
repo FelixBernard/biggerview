@@ -13,17 +13,26 @@ I recommand docker for easy installing, maintaining and seperation
 
 To use docker get the docker_compose_example.yml file and change the root db password and the user db password
 
+```
+docker build -t biggerviewtest ./
+docker compose -f ./docker_compose_example.yml up
+```
+
+The app runs on port 8099 in the container (3298 on the host in the compose files).
+
 ## Already got a MYSQL DB
 
 With docker take the docker_compose_example_without_db (!) file again, activate auth_with_password
 
 ## Already got a MYSQL DB and not Docker
 
-Without docker just 
 1. take this repo code
-2. make a venv
-3. set env variabels in venv (take a look at info.md)
-4. run main.py
+2. make a venv and `pip install -r requirements.txt`
+3. set the env variables `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (see `bash/env_var_bash.bash` or `bash/env_var_win.ps1`)
+4. run `python system_setup.py create_db` once if the database does not exist yet
+5. run `python main.py`
+
+On first start the tables are created and an admin `admin@admin.com` / `admin` is set up.
 
 # Technical Deepdive
 

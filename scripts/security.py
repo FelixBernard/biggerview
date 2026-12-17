@@ -1,6 +1,4 @@
-import os
 import sql.sql as sql
-from datetime import datetime, timezone
 # from scripts.token_google import TOKEN
 TOKEN = "aaa"
 
@@ -67,17 +65,8 @@ def prevent_sql_inqeckt(text:str, want_flag:bool):
     else:
         return text
 
-def handle_flag(ip):
-    known_ip = sql.search_sus_ip(ip)
-    if known_ip != None:
-        ki_count = sql.get_sus_ip_count(ip) + 1
-        sql.insert_sus_ip_count(ki_count)
-
-def log_admin(id):
-    sql.insert_admin_log(id, datetime.now(timezone.utc))
-
 def is_blocked(ip):
     foo, err = sql.search_blocked_ip(ip)
     if err:
         return False
-    return True
+    return len(foo) > 0

@@ -1,10 +1,8 @@
 import os
 import time
 import sql.sql as sql
-import sql.init as init
 from scripts.func import hash_in, create_key
 from datetime import datetime, timezone
-from scripts.security import prevent_sql_inqeckt
 
 class User:
     def __init__(self, rank, request=None, response=None):
@@ -64,9 +62,9 @@ class Admin(User):
         return self.session
 
 class Member(User):
-    def __init__(self, request=None, response=None):
+    def __init__(self, id=None, request=None, response=None):
         super().__init__("member", request=request, response=response)
-        self.id = None
+        self.id = id
         self.email = None
         self.name = None
         self.second_name = None
