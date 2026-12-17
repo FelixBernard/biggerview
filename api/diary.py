@@ -9,9 +9,9 @@ from api.flags import read_flag_ids, check_flags, replace_links
 def api_diary(user):
     offset = read_int(json_body(), 'offset')
     liste, error = sql.universel_db_query("""
-        SELECT d.date, d.diarytext, GROUP_CONCAT(df.flag_id) AS flag_ids
-        FROM diary d LEFT JOIN diary_flag df ON df.user_id = d.user_id AND df.date = d.date
-        WHERE d.user_id = %s GROUP BY d.user_id, d.date ORDER BY d.date DESC LIMIT 50 OFFSET %s
+        SELECT d.date, d.diarytext,
+            (SELECT GROUP_CONCAT(df.flag_id) FROM diary_flag df WHERE df.user_id = d.user_id AND df.date = d.date) AS flag_ids
+        FROM diary d WHERE d.user_id = %s ORDER BY d.date DESC LIMIT 50 OFFSET %s
     """, False, (user.id, offset*50))
     if error:
         return err()
