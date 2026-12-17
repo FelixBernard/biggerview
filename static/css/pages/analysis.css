@@ -1,0 +1,95 @@
+.chart {
+    position: relative;
+    height: 15rem;
+}
+
+.ranking-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 14rem) 1fr 3.5rem 4.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    background: none;
+    border: none;
+    border-radius: 0.3rem;
+    color: var(--foreground);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ranking-row:hover, .ranking-row.selected {
+    background-color: var(--accent);
+}
+
+.ranking-row.few {
+    opacity: 0.5;
+}
+
+.ranking-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+    position: relative;
+    height: 0.6rem;
+}
+
+.bar-track::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -0.2rem;
+    bottom: -0.2rem;
+    width: 1px;
+    background-color: var(--border);
+}
+
+.bar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.bar.positive {
+    left: 50%;
+    background-color: var(--positive);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.bar.negative {
+    right: 50%;
+    background-color: var(--negative);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1rem;
+}
+
+.legend .badge {
+    margin-right: 0.3rem;
+}
+
+#matrix td.cell {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+#matrix td.cell.few {
+    opacity: 0.45;
+}
+
+#matrix td.cell:hover {
+    outline: 1px solid var(--muted);
+    outline-offset: -1px;
+}

@@ -6,28 +6,7 @@ from scripts.func import hash_in, generate_confirmation_code
 from config import Config
 
 def init_server(set_admin_manually:bool=True):
-    # Alle DB's für Nutzer erzeugen
-    init_files.create_system_table()
-    
-    init_files.create_general_user_table()
-    init_files.create_general_member_table()
-    init_files.create_general_member_session_id_table()
-    init_files.create_general_admin_table()
-    init_files.create_general_admin_session_id_table()
-    init_files.create_general_admin_key_table()
-
-    init_files.create_diary_table()
-    init_files.create_night_table()
-    init_files.create_day_table()
-    init_files.create_food_table()
-    init_files.create_skills_table()
-    
-    # System Datenbanken
-    init_files.create_blocked_ip_table()
-    init_files.create_log_table()
-    init_files.create_errlog_table()
-    init_files.create_requestlog_table()
-
+    init_files.create_all()
     print("Datenbanken gecheckt/erstellt")
 
     create_admin = False

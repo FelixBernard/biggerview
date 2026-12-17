@@ -9,69 +9,47 @@ from user.user import Admin
 
 views = flask.Blueprint(__name__, "views")
 
-@views.route("/")
-def main():
+def page(template:str):
+    """Seite nur für eingeloggte Nutzer, sonst zum Login."""
     tmp_user, response = set_up_user(request, make_response(""))
     if tmp_user.rank == "client":
         return redirect(url_for("views.login"))
-    response.set_data(render_template("main/index.html", user=tmp_user))
-    return tmp_user.response
+    response.set_data(render_template(template, user=tmp_user))
+    return response
+
+@views.route("/")
+def main():
+    return page("main/index.html")
 
 @views.route("/today")
 def today():
-    tmp_user, response = set_up_user(request, make_response(""))
-    if tmp_user.rank == "client":
-        return redirect(url_for("views.login"))
-    response.set_data(render_template("main/today.html", user=tmp_user))
-    return tmp_user.response
+    return page("main/today.html")
 
 @views.route("/eat")
 def eat():
-    tmp_user, response = set_up_user(request, make_response(""))
-    if tmp_user.rank == "client":
-        return redirect(url_for("views.login"))
-    response.set_data(render_template("main/eat.html", user=tmp_user))
-    return tmp_user.response
+    return page("main/eat.html")
 
 @views.route("/sleep")
 def sleep():
-    tmp_user, response = set_up_user(request, make_response(""))
-    if tmp_user.rank == "client":
-        return redirect(url_for("views.login"))
-    response.set_data(render_template("main/sleep.html", user=tmp_user))
-    return tmp_user.response
+    return page("main/sleep.html")
 
 @views.route("/skills")
 def skills():
-    tmp_user, response = set_up_user(request, make_response(""))
-    if tmp_user.rank == "client":
-        return redirect(url_for("views.login"))
-    response.set_data(render_template("main/skills.html", user=tmp_user))
-    return tmp_user.response
+    return page("main/skills.html")
 
 @views.route("/analysis")
 def analysis():
-    tmp_user, response = set_up_user(request, make_response(""))
-    if tmp_user.rank == "client":
-        return redirect(url_for("views.login"))
-    response.set_data(render_template("main/analysis.html", user=tmp_user))
-    return response
+    return page("main/analysis.html")
 
 @views.route("/profile")
 def profile():
-    tmp_user, response = set_up_user(request, make_response(""))
-    if tmp_user.rank == "client":
-        return redirect(url_for("views.login"))
-    response.set_data(render_template("main/profile.html", user=tmp_user))
-    return response
-
+    return page("main/profile.html")
 
 @views.route("/login")
 def login():
     insert_log(time=datetime.now(timezone.utc), kind="INFO", status="precheck", mas="login secret page accessed {ip: " + request.access_route[0] + ", cf-ip: " + str(request.headers.get('Cf-Connecting-Ip')) + "}")
     tmp_user, response = set_up_user(request, make_response(""))
     response.set_data(render_template("auth/login.html", user=tmp_user))
-    #print(response.cookies.get("firstacces"))
     return response
 
 @views.route("/admin")

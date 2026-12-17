@@ -74,3 +74,24 @@ def create_errlog_table():
 
 def create_requestlog_table():
     init_query("CREATE TABLE IF NOT EXISTS requestlog (time text,  kind text, status text, ip text, useragent text, path text)")
+
+def create_all():
+    create_system_table()
+
+    create_general_user_table()
+    create_general_member_table()
+    create_general_member_session_id_table()
+    create_general_admin_table()
+    create_general_admin_session_id_table()
+    create_general_admin_key_table()
+
+    create_diary_table()
+    create_night_table()
+    create_day_table()
+    create_food_table()
+    create_skills_table()
+
+    create_blocked_ip_table()
+    create_log_table()
+    create_errlog_table()
+    create_requestlog_table()
