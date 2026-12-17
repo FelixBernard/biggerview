@@ -1,10 +1,10 @@
 """Auswertung: Werte vom Tag und Abend vor einer Nacht gegen den Schlaf korrelieren.
 
-night.date ist der Tag des Aufwachens. Zur Nacht mit date D gehören also day und food von D - 1.
+night.date ist der Tag des Aufwachens. Zur Nacht mit date D gehören also day, food und die Diary-Flags von D - 1.
 """
 from datetime import datetime, timedelta, time
 
-MIN_COUNT = 3    # Tags und Orte, die seltener vorkommen, werden ignoriert
+MIN_COUNT = 3    # Flags und Orte, die seltener vorkommen, werden ignoriert
 
 OUTCOMES = {
     "quality": "Schlafqualität",
@@ -45,22 +45,25 @@ def hours(value):
     return float(value)
 
 
-def build_rows(nights:list, days:list, foods:list) -> tuple:
-    """Eine Zeile pro Nacht mit Ergebnis- und Einflusswerten."""
+def frequent(values) -> list:
+    counts = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sorted(value for value, count in counts.items() if count >= MIN_COUNT)
+
+
+def build_rows(nights:list, days:list, foods:list, diary:list) -> tuple:
+    """Eine Zeile pro Nacht mit Ergebnis- und Einflusswerten.
+    foods und diary haben flags als Liste von Namen, diary eine Zeile pro Tag mit Eintrag."""
     days_by_date = {day["date"]: day for day in days}
+    day_flags = {entry["date"]: set(entry["flags"]) for entry in diary}
     foods_by_date = {}
     for food in foods:
         foods_by_date.setdefault(food["date"], []).append(food)
 
-    tag_counts, location_counts = {}, {}
-    for food in foods:
-        for tag in split_tags(food["tags"]):
-            tag_counts[tag] = tag_counts.get(tag, 0) + 1
-    for night in nights:
-        if night["location"]:
-            location_counts[night["location"]] = location_counts.get(night["location"], 0) + 1
-    tags = sorted(tag for tag, count in tag_counts.items() if count >= MIN_COUNT)
-    locations = sorted(loc for loc, count in location_counts.items() if count >= MIN_COUNT)
+    food_flags = frequent(flag for food in foods for flag in food["flags"])
+    diary_flags = frequent(flag for entry in diary for flag in entry["flags"])
+    locations = frequent(night["location"] for night in nights if night["location"])
 
     rows = []
     for night in nights:
@@ -92,19 +95,20 @@ def build_rows(nights:list, days:list, foods:list) -> tuple:
         row["sport_end"] = hours(day.get("sport_end"))
         row["last_caffeine"] = hours(day.get("last_caffeine"))
         if evening_food:
-            evening_tags = {tag for food in evening_food for tag in split_tags(food["tags"])}
-            for tag in tags:
-                row[f"tag_{tag}"] = 1.0 if tag in evening_tags else 0.0
+            eaten = {flag for food in evening_food for flag in food["flags"]}
+            for flag in food_flags:
+                row[f"food_{flag}"] = 1.0 if flag in eaten else 0.0
+        if evening in day_flags:
+            for flag in diary_flags:
+                row[f"day_{flag}"] = 1.0 if flag in day_flags[evening] else 0.0
         if night["location"]:
             for loc in locations:
                 row[f"location_{loc}"] = 1.0 if night["location"] == loc else 0.0
         rows.append(row)
 
     features = dict(FEATURES)
-    features.update({f"tag_{tag}": f"Abends gegessen: {tag}" for tag in tags})
+    features.update({f"food_{flag}": f"Gegessen: {flag}" for flag in food_flags})
+    features.update({f"day_{flag}": f"Tag davor: {flag}" for flag in diary_flags})
     features.update({f"location_{loc}": f"Geschlafen: {loc}" for loc in locations})
     return rows, features
 
-
-def split_tags(tags) -> list:
-    return [tag.strip().lower() for tag in (tags or "").split(",") if tag.strip()]

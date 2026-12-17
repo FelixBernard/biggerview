@@ -1,12 +1,13 @@
 {% extends "main/overlay.html" %}
 {% block head %}
+    <script src="{{ url_for('static', filename='js/lib/flags.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/pages/diary.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 <div class="page-header">
     <div>
         <h1>Diary</h1>
-        <p>Ein Eintrag pro Tag. Klick auf das Feld zum Bearbeiten, gespeichert wird beim Verlassen.</p>
+        <p>Ein Eintrag pro Tag. Klick auf das Feld zum Bearbeiten, gespeichert wird beim Verlassen. Flags markieren besondere Tage und tauchen in der Analyse auf.</p>
     </div>
     <div class="toolbar">
         <button class="button outline" id="today">Heute hinzufügen</button>
@@ -15,7 +16,7 @@
 </div>
 <div class="card">
     <div class="table-wrapper"><table id="diary-table"></table></div>
-    <div class="toolbar" style="margin-top: 0.75rem; justify-content: flex-end;">
+    <div class="toolbar pager">
         <button class="button outline" id="newer">Neuere</button>
         <button class="button outline" id="older">Ältere</button>
     </div>

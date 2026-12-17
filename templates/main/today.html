@@ -1,5 +1,7 @@
 {% extends "main/overlay.html" %}
 {% block head %}
+    <script src="{{ url_for('static', filename='js/lib/flags.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/lib/food.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/pages/today.js') }}" defer></script>
 {% endblock %}
 {% block content %}
@@ -67,24 +69,12 @@
         <div class="card-header">
             <div>
                 <h2 class="card-title">Essen</h2>
-                <p class="card-description">Jede Mahlzeit einzeln, Tags mit Komma getrennt.</p>
+                <p class="card-description">Jede Mahlzeit einzeln. Bekannte Gerichte übernehmen Menge und Flags vom letzten Mal.</p>
             </div>
+            <button class="button outline icon" id="food-edit" aria-label="Mahlzeiten bearbeiten" title="Uhrzeit, Datum, Gericht und Menge bearbeiten"></button>
         </div>
-        <form id="food-form" class="track-form">
-            <label>Uhrzeit <input type="time" name="time" class="track-input"></label>
-            <label>Was <input type="text" name="food" class="track-input"></label>
-            <label>Menge
-                <select name="size" class="track-input">
-                    <option value="">-</option>
-                    <option value="1">klein</option>
-                    <option value="2">normal</option>
-                    <option value="3">groß</option>
-                </select>
-            </label>
-            <label>Tags <input type="text" name="tags" placeholder="z.B. zucker, fleisch, scharf" class="track-input"></label>
-        </form>
-        <button class="button" id="add-food">Essen hinzufügen</button>
-        <div class="table-wrapper" style="margin-top: 1rem;"><table id="food-table"></table></div>
+        {% include "main/parts/food_entry.html" %}
+        <div class="table-wrapper"><table id="food-table"></table></div>
     </section>
 </div>
 

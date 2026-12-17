@@ -1,12 +1,13 @@
 const COLUMNS = {
     "date": "Datum",
     "diarytext": "Eintrag",
-    "flags": "Flags"
+    "flag_ids": "Flags"
 };
 let offset = 0;
+let list = [];
 
-function save_field(input, date, field) {
-    post('/api/update_diary', {"date": date, "field": field, "value": input.value})
+function save_text(input, date) {
+    post('/api/update_diary', {"date": date, "field": "diarytext", "value": input.value})
     .then(data => flash(input, data.body.status === 'ok'))
     .catch(error => {
         flash(input, false);
@@ -14,25 +15,36 @@ function save_field(input, date, field) {
     });
 }
 
+function save_flags(date, ids) {
+    return post('/api/diary/flags', {"date": date, "flag_ids": ids});
+}
+
+function show() {
+    const rows = fill_table(document.getElementById('diary-table'), COLUMNS, list, (cell, key, item) => {
+        if (key === 'date') {
+            cell.textContent = format_date(item.date);
+        } else if (key === 'flag_ids') {
+            cell.appendChild(flag_cell('day', item, ids => save_flags(item.date, ids)));
+        } else {
+            const input = Object.assign(document.createElement('input'), {type: 'text', value: item.diarytext ?? '', className: 'table-input'});
+            input.onchange = () => save_text(input, item.date);
+            cell.className = 'wide';
+            cell.appendChild(input);
+        }
+    });
+    rows.forEach((row, i) => add_row_menu(row, [
+        {label: 'Tag öffnen', icon: 'open', action: () => window.location.href = '/today?date=' + list[i].date},
+        {label: 'Flags bearbeiten', icon: 'edit', action: () => row.querySelector('.flag-button').click()},
+        'separator',
+        {label: 'Löschen', icon: 'trash', danger: true, action: () => post('/api/delete_diary', {"date": list[i].date}).then(load)}
+    ]));
+}
+
 function load() {
     post('/api/diary', {"offset": offset})
     .then(data => {
-        const list = data.body.massage.datas;
-        const rows = fill_table(document.getElementById('diary-table'), COLUMNS, list, (cell, key, item) => {
-            if (key === 'date') {
-                cell.textContent = format_date(item.date);
-                return;
-            }
-            const input = Object.assign(document.createElement('input'), {type: 'text', value: item[key] ?? '', className: 'table-input'});
-            input.onchange = () => save_field(input, item.date, key);
-            if (key === 'diarytext') cell.className = 'wide';
-            cell.appendChild(input);
-        });
-        rows.forEach((row, i) => add_row_menu(row, [
-            {label: 'Tag öffnen', icon: 'open', action: () => window.location.href = '/today?date=' + list[i].date},
-            'separator',
-            {label: 'Löschen', icon: 'trash', danger: true, action: () => post('/api/delete_diary', {"date": list[i].date}).then(load)}
-        ]));
+        list = data.body.massage.datas;
+        show();
         document.getElementById('newer').disabled = offset == 0;
         document.getElementById('older').disabled = list.length < 50;
     })
@@ -43,5 +55,6 @@ document.getElementById('today').addEventListener('click', () => post('/api/toda
 document.getElementById('add-all').addEventListener('click', () => post('/api/add_all').then(load));
 document.getElementById('newer').addEventListener('click', () => { offset -= 1; load(); });
 document.getElementById('older').addEventListener('click', () => { offset += 1; load(); });
+document.addEventListener('flags-changed', show);
 
-window.onload = load;
+window.onload = () => load_flags('day').then(load);

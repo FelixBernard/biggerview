@@ -1,4 +1,6 @@
-from sql.db import init_query, insert_query, universel_db_query  # noqa: F401
+from sql.db import init_query, insert_query, run_queries, universel_db_query  # noqa: F401
+
+FLAG_COLOR_COUNT = 8
 
 def insert_general_user_table(email, password) -> bool:
     return init_query("INSERT INTO user VALUES (%s, %s)", (email, password))
@@ -24,8 +26,8 @@ def insert_general_admin_session_id_table(admin_id, admin_session_id, time_stemp
 def insert_general_admin_key_table(admin_id, admin_key, active, time_stemp) -> bool:
     return init_query("INSERT INTO adminveri VALUES (%s, %s, %s, %s)", (admin_id, admin_key, active, time_stemp))
 
-def insert_diary(user_id, date, diarytext, flags, sleepid, eatid) -> bool:
-    return init_query("INSERT INTO diary VALUES (%s, %s, %s, %s, %s, %s)", (user_id, date, diarytext, flags, sleepid, eatid))
+def insert_diary(user_id, date, diarytext) -> bool:
+    return init_query("INSERT INTO diary (user_id, date, diarytext) VALUES (%s, %s, %s)", (user_id, date, diarytext))
 
 
 def insert_blocked_ip(ip, time) -> None:
@@ -134,5 +136,18 @@ def delete_password(email) -> None:
 
 def search_blocked_ip(ip):
     return universel_db_query("SELECT * from blockedip WHERE ip = %s", False, (ip,))
-    
 
+
+def get_flag(user_id:int, scope:str, name:str):
+    rows, err = universel_db_query("SELECT id, name, color FROM flag WHERE user_id = %s AND scope = %s AND name = %s", False, (user_id, scope, name))
+    return None if err or not rows else rows[0]
+
+def get_or_create_flag(user_id:int, scope:str, name:str):
+    """Gibt das Flag als dict zurück, legt es mit der nächsten Farbe an, falls es fehlt. None bei Fehler."""
+    flag = get_flag(user_id, scope, name)
+    if flag:
+        return flag
+    count, err = universel_db_query("SELECT COUNT(*) AS n FROM flag WHERE user_id = %s AND scope = %s", False, (user_id, scope))
+    if err or init_query("INSERT INTO flag (user_id, scope, name, color) VALUES (%s, %s, %s, %s)", (user_id, scope, name, count[0]["n"] % FLAG_COLOR_COUNT)):
+        return None
+    return get_flag(user_id, scope, name)

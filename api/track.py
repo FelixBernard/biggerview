@@ -3,6 +3,7 @@ import sql.sql as sql
 import analysis
 from api import api
 from api.helpers import ok, err, login_required, json_body, read_date, read_int, parse_fields, to_json_rows, upsert
+from api.food import food_rows
 
 NIGHT_FIELDS = {
     "bedtime": "time",
@@ -37,13 +38,13 @@ def track_get(user):
     date = read_date(json_body())
     night, err_n = sql.universel_db_query("SELECT * FROM night WHERE user_id = %s AND date = %s", False, (user.id, date))
     day, err_d = sql.universel_db_query("SELECT * FROM day WHERE user_id = %s AND date = %s", False, (user.id, date))
-    food, err_f = sql.universel_db_query("SELECT id, time, food, size, tags FROM food WHERE user_id = %s AND date = %s ORDER BY time", False, (user.id, date))
+    food, err_f = food_rows("f.user_id = %s AND f.date = %s", (user.id, date))
     if err_n or err_d or err_f:
         return err()
     return ok({
         "night": to_json_rows(night)[0] if night else {},
         "day": to_json_rows(day)[0] if day else {},
-        "food": to_json_rows(food)
+        "food": food
     })
 
 @api.route("track/night", methods=['POST'])
@@ -100,11 +101,23 @@ def track_nights(user):
 def track_analysis(user):
     nights, err_n = sql.universel_db_query("SELECT * FROM night WHERE user_id = %s ORDER BY date", False, (user.id,))
     days, err_d = sql.universel_db_query("SELECT * FROM day WHERE user_id = %s ORDER BY date", False, (user.id,))
-    foods, err_f = sql.universel_db_query("SELECT date, time, size, tags FROM food WHERE user_id = %s", False, (user.id,))
-    if err_n or err_d or err_f:
+    foods, err_f = sql.universel_db_query("""
+        SELECT f.date, f.time, f.size, GROUP_CONCAT(fl.name) AS flags
+        FROM food f LEFT JOIN food_flag ff ON ff.food_id = f.id LEFT JOIN flag fl ON fl.id = ff.flag_id
+        WHERE f.user_id = %s GROUP BY f.id
+    """, False, (user.id,))
+    diary, err_y = sql.universel_db_query("""
+        SELECT d.date, GROUP_CONCAT(fl.name) AS flags
+        FROM diary d LEFT JOIN diary_flag df ON df.user_id = d.user_id AND df.date = d.date LEFT JOIN flag fl ON fl.id = df.flag_id
+        WHERE d.user_id = %s GROUP BY d.user_id, d.date
+    """, False, (user.id,))
+    if err_n or err_d or err_f or err_y:
         return err()
 
-    rows, features = analysis.build_rows(nights, days, foods)
+    # Flag-Namen enthalten kein Komma
+    for row in foods + diary:
+        row["flags"] = row["flags"].split(",") if row["flags"] else []
+    rows, features = analysis.build_rows(nights, days, foods, diary)
     return ok({
         # als Liste, jsonify sortiert sonst die Schlüssel
         "outcomes": list(analysis.OUTCOMES.items()),

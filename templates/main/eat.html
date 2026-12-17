@@ -1,0 +1,58 @@
+{% extends "main/overlay.html" %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/eat.css') }}">
+    <script src="{{ url_for('static', filename='js/lib/flags.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/lib/food.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/pages/eat.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Essen</h1>
+        <p>Alle Mahlzeiten nach Tagen. Mit dem Stift lassen sich Datum, Uhrzeit, Gericht und Menge nachträglich ändern.</p>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="card stat"><span class="muted">Mahlzeiten, letzte 7 Tage</span><strong id="stat-meals">-</strong></div>
+    <div class="card stat"><span class="muted">Ø pro Tag</span><strong id="stat-per-day">-</strong></div>
+    <div class="card stat"><span class="muted">Ø letzte Mahlzeit</span><strong id="stat-last">-</strong></div>
+    <div class="card stat"><span class="muted">Häufigste Flags, 30 Tage</span><div class="stat-flags" id="stat-flags"></div></div>
+</div>
+
+<div class="eat-layout">
+    <div class="eat-main">
+        <section class="card">
+            <div class="card-header"><h2 class="card-title">Neue Mahlzeit</h2></div>
+            {% with with_date=True %}{% include "main/parts/food_entry.html" %}{% endwith %}
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Verlauf</h2>
+                <div class="toolbar">
+                    <input type="search" id="search" class="track-input" placeholder="Gericht suchen">
+                    <select id="flag-filter" class="track-input"></select>
+                    <button class="button outline icon" id="food-edit" aria-label="Mahlzeiten bearbeiten" title="Datum, Uhrzeit, Gericht und Menge bearbeiten"></button>
+                </div>
+            </div>
+            <div class="table-wrapper"><table id="food-table"></table></div>
+            <div class="toolbar pager">
+                <button class="button outline" id="newer">Neuere</button>
+                <button class="button outline" id="older">Ältere</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Flags</h2>
+                <p class="card-description">Klick filtert den Verlauf, über das Menü umbenennen, umfärben oder löschen.</p>
+            </div>
+        </div>
+        <div id="flag-list"></div>
+        <input type="text" id="new-flag" class="track-input" placeholder="Neues Flag, Enter zum Anlegen" maxlength="40">
+    </section>
+</div>
+{% endblock %}
