@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101828">
+    <meta name="theme-color" content="#09090b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,31 +11,20 @@
     <title>BiggerView</title>
     <link rel="icon" href="{{ url_for('static', filename='img/main.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <!-- <script src="{{ url_for('static', filename='js/main/popup.js') }}" defer></script> -->
+    <script src="{{ url_for('static', filename='js/main/common.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/main/menu.js') }}" defer></script>
 </head>
     <body>
-        <div id="overnavbar">
-            <div id="navbar">
-                <a class="nav-link" href="/">Home</a>
-                <a class="nav-link" href="/today">Today</a>
-                <a class="nav-link" href="/sleep">Sleep</a>
-                <a class="nav-link" href="/eat">Eat</a>
-                <a class="nav-link" href="/skills">Skills</a>
-                <a class="nav-link" href="/profile">Profile</a>
-            </div>
-        </div>
-
-        <div id="placeholder-overnavbar">
-            <div id="placeholder-navbar">
-                <a class="placeholder-nav-link">Home</a>
-                <a class="placeholder-nav-link">Today</a>
-                <a class="placeholder-nav-link">Sleep</a>
-                <a class="placeholder-nav-link">Eat</a>
-                <a class="placeholder-nav-link">Skills</a>
-                <a class="placeholder-nav-link">Profile</a>
-            </div>
-        </div>
+        <nav id="navbar">
+            <a class="nav-brand" href="/"><img src="{{ url_for('static', filename='img/main.png') }}" alt="">BiggerView</a>
+            {% for path, name in [("/", "Diary"), ("/today", "Today"), ("/sleep", "Sleep"), ("/eat", "Eat"), ("/skills", "Skills")] %}
+            <a class="nav-link{% if request.path == path %} active{% endif %}" href="{{ path }}">{{ name }}</a>
+            {% endfor %}
+            <span class="nav-spacer"></span>
+            <a class="nav-link{% if request.path == '/profile' %} active{% endif %}" href="/profile">Profile</a>
+        </nav>
+        <main class="page">
         {% block content %} {% endblock %}
-
+        </main>
     </body>
 </html>

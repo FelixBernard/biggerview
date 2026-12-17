@@ -151,16 +151,10 @@ def api_diary():
         offset = int(request.get_json()['offset'])
     except (TypeError, KeyError, ValueError):
         return jsonify(create_post_response('err', 'offset fehlt')), 400
-    liste, err = sql.universel_db_query("SELECT date, diarytext, flags, sleepid, eatid FROM diary where user_id = %s order by date desc limit 50 offset %s", True, (temp_user.id, offset*50))
+    liste, err = sql.universel_db_query("SELECT date, diarytext, flags FROM diary where user_id = %s order by date desc limit 50 offset %s", False, (temp_user.id, offset*50))
     if err:
         return jsonify(create_post_response('err', [])), 500
-    for entry in liste[1:]:
-        entry['date'] = entry['date'].strftime('%a, %d.%m.%Y')
-    masg = {
-        "primary_key": "date",
-        "datas": liste
-    }
-    return jsonify(create_post_response('ok', masg)), 200
+    return jsonify(create_post_response('ok', {"datas": to_json_rows(liste)})), 200
 
 @api.route("today", methods = ['POST'])
 def api_today():
@@ -178,16 +172,32 @@ def update_diary():
     if temp_user.rank == 'client':
         abort(401)
     data = request.get_json()
-    entry_id = datetime.strptime(data.get('id'), "%a, %d.%m.%Y").date()
+    try:
+        date = read_date(data)
+    except (TypeError, KeyError, ValueError):
+        return jsonify({"status": "err", "msg": "Ungültiges Datum"}), 400
     field = data.get('field')
     value = data.get('value')
     # Nur bestimmte Spalten dürfen geändert werden, date ist Teil des Primary Keys
-    allowed_fields = ['diarytext', 'flags', 'sleepid', 'eatid']
+    allowed_fields = ['diarytext', 'flags']
     if field not in allowed_fields:
         return jsonify({"status": "err", "msg": "Ungültiges Feld"}), 400
 
-    err = sql.insert_query(f"UPDATE diary SET {field} = %s WHERE date = %s AND user_id = %s", (value, entry_id, temp_user.id))
+    err = sql.insert_query(f"UPDATE diary SET {field} = %s WHERE date = %s AND user_id = %s", (value, date, temp_user.id))
     if err:
+        return jsonify({"status": "err"}), 500
+    return jsonify({"status": "ok"})
+
+@api.route('delete_diary', methods=['POST'])
+def delete_diary():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    try:
+        date = read_date(request.get_json())
+    except (TypeError, KeyError, ValueError):
+        return jsonify({"status": "err", "msg": "Ungültiges Datum"}), 400
+    if sql.insert_query("DELETE FROM diary WHERE date = %s AND user_id = %s", (date, temp_user.id)):
         return jsonify({"status": "err"}), 500
     return jsonify({"status": "ok"})
 
@@ -384,6 +394,19 @@ def track_food_delete():
         abort(401)
     err = sql.insert_query("DELETE FROM food WHERE id = %s AND user_id = %s", (request.get_json().get('id'), temp_user.id))
     if err:
+        return jsonify(create_post_response('err', [])), 500
+    return jsonify(create_post_response('ok', [])), 200
+
+@api.route("track/night_delete", methods=['POST'])
+def track_night_delete():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    try:
+        date = read_date(request.get_json())
+    except (TypeError, KeyError, ValueError):
+        return jsonify(create_post_response('err', 'Ungültiges Datum')), 400
+    if sql.insert_query("DELETE FROM night WHERE date = %s AND user_id = %s", (date, temp_user.id)):
         return jsonify(create_post_response('err', [])), 500
     return jsonify(create_post_response('ok', [])), 200
 

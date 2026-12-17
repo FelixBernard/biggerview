@@ -4,28 +4,7 @@ const day_form = document.getElementById('day-form');
 const food_form = document.getElementById('food-form');
 
 const SIZES = {1: 'klein', 2: 'normal', 3: 'groß'};
-
-function local_date(date) {
-    const offset = date.getTimezoneOffset() * 60000;
-    return new Date(date - offset).toISOString().slice(0, 10);
-}
-
-function post(path, body) {
-    return fetch(window.origin + path, {
-        method: 'POST',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body)
-    }).then(response => response.json());
-}
-
-function flash(element, ok) {
-    element.style.transition = "0.5s";
-    element.style.boxShadow = ok ? "0 0 10px #1fff1f8d" : "0 0 10px #ff1f1f8d";
-    setTimeout(() => element.style.boxShadow = "none", 500);
-}
+const FOOD_COLUMNS = {"time": "Uhrzeit", "food": "Was", "size": "Menge", "tags": "Tags"};
 
 function form_values(form) {
     const values = {"date": date_input.value};
@@ -48,11 +27,16 @@ function fill_form(form, values) {
     }
 }
 
-function save(form, path, button) {
+function set_status(id, text) {
+    document.getElementById(id).textContent = text;
+}
+
+function save(form, path, button, status_id) {
     post(path, form_values(form))
     .then(data => {
-        flash(button, data.body.status === 'ok');
-        if (data.body.status !== 'ok') console.error('Fehler beim Speichern:', data.body.massage);
+        const ok = data.body.status === 'ok';
+        flash(button, ok);
+        set_status(status_id, ok ? 'Gespeichert' : data.body.massage);
     })
     .catch(error => {
         flash(button, false);
@@ -61,28 +45,28 @@ function save(form, path, button) {
 }
 
 function show_food(list) {
-    const table = document.getElementById('food-table');
-    table.innerHTML = '';
-    list.forEach(item => {
-        const row = table.insertRow();
-        row.insertCell().textContent = item.time;
-        row.insertCell().textContent = item.food;
-        row.insertCell().textContent = SIZES[item.size] ?? '';
-        row.insertCell().textContent = item.tags ?? '';
-        const button = document.createElement('button');
-        button.className = 'button';
-        button.textContent = 'Löschen';
-        button.onclick = () => post('/api/track/food_delete', {"id": item.id}).then(load);
-        row.insertCell().appendChild(button);
+    const rows = fill_table(document.getElementById('food-table'), FOOD_COLUMNS, list, (cell, key, item) => {
+        cell.textContent = key === 'size' ? (SIZES[item.size] ?? '') : (item[key] ?? '');
+        if (key === 'food') cell.className = 'wide';
     });
+    rows.forEach((row, i) => add_row_menu(row, [
+        {label: 'Als neue Mahlzeit übernehmen', icon: 'copy', action: () => fill_form(food_form, list[i])},
+        'separator',
+        {label: 'Löschen', icon: 'trash', danger: true, action: () => post('/api/track/food_delete', {"id": list[i].id}).then(load)}
+    ]));
 }
 
 function load() {
+    const is_today = date_input.value === local_date(new Date());
+    document.getElementById('track-title').textContent = is_today ? 'Heute' : format_date(date_input.value);
+    history.replaceState(null, '', is_today ? '/today' : '/today?date=' + date_input.value);
     post('/api/track/get', {"date": date_input.value})
     .then(data => {
         const masg = data.body.massage;
         fill_form(night_form, masg.night);
         fill_form(day_form, masg.day);
+        set_status('night-status', Object.keys(masg.night).length ? 'eingetragen' : 'noch leer');
+        set_status('day-status', Object.keys(masg.day).length ? 'eingetragen' : 'noch leer');
         show_food(masg.food);
     })
     .catch(error => console.error('Error:', error));
@@ -95,12 +79,13 @@ function shift_day(days) {
     load();
 }
 
-document.getElementById('save-night').addEventListener('click', (event) => save(night_form, '/api/track/night', event.target));
-document.getElementById('save-day').addEventListener('click', (event) => save(day_form, '/api/track/day', event.target));
+document.getElementById('save-night').addEventListener('click', (event) => save(night_form, '/api/track/night', event.currentTarget, 'night-status'));
+document.getElementById('save-day').addEventListener('click', (event) => save(day_form, '/api/track/day', event.currentTarget, 'day-status'));
 document.getElementById('add-food').addEventListener('click', (event) => {
+    const button = event.currentTarget;
     post('/api/track/food', form_values(food_form))
     .then(data => {
-        flash(event.target, data.body.status === 'ok');
+        flash(button, data.body.status === 'ok');
         if (data.body.status === 'ok') {
             food_form.reset();
             load();
@@ -113,6 +98,6 @@ document.getElementById('day-after').addEventListener('click', () => shift_day(1
 date_input.addEventListener('change', load);
 
 window.onload = function() {
-    date_input.value = local_date(new Date());
+    date_input.value = new URLSearchParams(window.location.search).get('date') ?? local_date(new Date());
     load();
 }
