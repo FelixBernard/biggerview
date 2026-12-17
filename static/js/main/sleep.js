@@ -12,34 +12,26 @@ const COLUMNS = {
 };
 
 function format(key, value) {
-    if (value === null) return '';
+    if (value === null || value === undefined) return '';
     if (key === 'sleep_minutes') return `${Math.floor(value / 60)}h ${String(value % 60).padStart(2, '0')}`;
-    if (key === 'date') return new Date(value + 'T12:00').toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
+    if (key === 'date') return format_date(value);
     return value;
 }
 
-window.onload = function() {
-    fetch(window.origin + '/api/track/nights', {
-        method: 'POST',
-        headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({"offset": 0})
-    })
-    .then(response => response.json())
+function load() {
+    post('/api/track/nights', {"offset": 0})
     .then(data => {
-        const table = document.getElementById('night-table');
         const list = data.body.massage.datas;
-        const header = table.insertRow();
-        for (const key in COLUMNS) header.insertCell().textContent = COLUMNS[key];
-        if (list.length == 0) {
-            table.insertRow().insertCell().textContent = 'Noch keine Nächte eingetragen';
-        }
-        list.forEach(item => {
-            const row = table.insertRow();
-            for (const key in COLUMNS) row.insertCell().textContent = format(key, item[key]);
+        const rows = fill_table(document.getElementById('night-table'), COLUMNS, list, (cell, key, item) => {
+            cell.textContent = format(key, item[key]);
         });
+        rows.forEach((row, i) => add_row_menu(row, [
+            {label: 'Tag öffnen', icon: 'open', action: () => window.location.href = '/today?date=' + list[i].date},
+            'separator',
+            {label: 'Nacht löschen', icon: 'trash', danger: true, action: () => post('/api/track/night_delete', {"date": list[i].date}).then(load)}
+        ]));
     })
     .catch(error => console.error('Error:', error));
 }
+
+window.onload = load;

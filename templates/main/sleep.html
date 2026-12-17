@@ -1,11 +1,12 @@
 {% extends "main/overlay.html" %} {% block content %}
 <script src="{{ url_for('static', filename='js/main/sleep.js') }}" defer></script>
-<div class="main-offset">
-    <div id="main-div" class="main-div">
-        <div class="box">
-            <table id="night-table"></table>
-        </div>
+<div class="page-header">
+    <div>
+        <h1>Sleep</h1>
+        <p>Alle eingetragenen Nächte. Schlaf ist die Zeit im Bett ohne Einschlafdauer.</p>
     </div>
 </div>
-
+<div class="card">
+    <div class="table-wrapper"><table id="night-table"></table></div>
+</div>
 {% endblock %}
