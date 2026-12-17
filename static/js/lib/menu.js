@@ -1,5 +1,5 @@
-// Menü, das sich beim Klick auf ein Element öffnet.
-// items: [{label, icon, hint, danger, action}], {info} als reine Textzeile oder 'separator'
+// Menüs und Popups, die sich beim Klick auf ein Element öffnen.
+// open_menu items: [{label, icon, hint, danger, action}], {info} als reine Textzeile oder 'separator'
 
 const ICONS = {
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
@@ -7,7 +7,10 @@ const ICONS = {
     copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     open: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     chart: '<path d="M3 3v18h18"/><circle cx="9" cy="14" r="1.5"/><circle cx="14" cy="9" r="1.5"/><circle cx="18" cy="13" r="1.5"/>',
-    dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
+    dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    back: '<path d="m15 18-6-6 6-6"/>'
 };
 
 function icon(name, size = 16) {
@@ -23,11 +26,22 @@ function close_menu() {
     }
 }
 
-function open_menu(event, items) {
+// legt ein Element als Popup an den Klickpunkt, bei Tastatur an das Element, und hält es im Fenster
+function open_popup(event, element) {
     event.preventDefault();
     event.stopPropagation();
     close_menu();
+    document.body.appendChild(element);
 
+    const anchor = event.clientX || event.clientY ? {x: event.clientX, y: event.clientY} : event.currentTarget.getBoundingClientRect();
+    const x = Math.min(anchor.x, window.innerWidth - element.offsetWidth - 8);
+    const y = anchor.y + element.offsetHeight > window.innerHeight - 8 ? anchor.y - element.offsetHeight : anchor.y;
+    element.style.left = `${Math.max(8, x)}px`;
+    element.style.top = `${Math.max(8, y)}px`;
+    open_menu_element = element;
+}
+
+function open_menu(event, items) {
     const menu = document.createElement('div');
     menu.className = 'menu';
     menu.setAttribute('role', 'menu');
@@ -51,15 +65,7 @@ function open_menu(event, items) {
         };
         menu.appendChild(button);
     });
-    document.body.appendChild(menu);
-
-    // am Klickpunkt öffnen, bei Tastatur am Element, und im Fenster halten
-    const anchor = event.clientX || event.clientY ? {x: event.clientX, y: event.clientY} : event.currentTarget.getBoundingClientRect();
-    const x = Math.min(anchor.x, window.innerWidth - menu.offsetWidth - 8);
-    const y = anchor.y + menu.offsetHeight > window.innerHeight - 8 ? anchor.y - menu.offsetHeight : anchor.y;
-    menu.style.left = `${Math.max(8, x)}px`;
-    menu.style.top = `${Math.max(8, y)}px`;
-    open_menu_element = menu;
+    open_popup(event, menu);
     menu.querySelector('.menu-item')?.focus();
 }
 
@@ -75,8 +81,9 @@ function add_row_menu(row, items) {
     row.addEventListener('contextmenu', (event) => open_menu(event, items));
 }
 
+// ein Ziel, das nicht mehr im Dokument hängt, wurde gerade neu gezeichnet (z.B. in der Flag-Auswahl) und zählt nicht als Klick daneben
 document.addEventListener('click', (event) => {
-    if (open_menu_element && !open_menu_element.contains(event.target)) close_menu();
+    if (open_menu_element && event.target.isConnected && !open_menu_element.contains(event.target)) close_menu();
 });
 document.addEventListener('keydown', (event) => {
     if (!open_menu_element) return;
@@ -86,5 +93,9 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') { event.preventDefault(); items[(index + 1) % items.length].focus(); }
     if (event.key === 'ArrowUp') { event.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
 });
-window.addEventListener('scroll', close_menu);
-window.addEventListener('resize', close_menu);
+// beim Tippen in einem Popup (z.B. Flag-Auswahl) scrollt das Handy oder die Tastatur ändert die Größe, dann offen lassen
+function close_menu_unless_typing() {
+    if (!open_menu_element?.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') close_menu();
+}
+window.addEventListener('scroll', close_menu_unless_typing);
+window.addEventListener('resize', close_menu_unless_typing);

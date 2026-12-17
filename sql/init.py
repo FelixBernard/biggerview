@@ -36,7 +36,7 @@ def create_general_admin_key_table():
 
 
 def create_diary_table():
-    init_query("CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, flags text, sleepid int, eatid int, PRIMARY KEY (user_id, date))")
+    init_query("CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, PRIMARY KEY (user_id, date))")
 
 '''
 Tracking
@@ -50,7 +50,21 @@ def create_day_table():
     init_query("CREATE TABLE IF NOT EXISTS day (user_id int, date DATE, mood int, energy int, stress int, weight float, sport_minutes int, sport_kind varchar(100), sport_end TIME, caffeine int, last_caffeine TIME, alcohol int, nap_minutes int, sick bool, note text, PRIMARY KEY (user_id, date))")
 
 def create_food_table():
-    init_query("CREATE TABLE IF NOT EXISTS food (id int not null Auto_increment, user_id int, date DATE, time TIME, food text, size int, tags text, PRIMARY KEY (id))")
+    init_query("CREATE TABLE IF NOT EXISTS food (id int not null Auto_increment, user_id int, date DATE, time TIME, food text, size int, PRIMARY KEY (id))")
+
+'''
+Flags
+scope 'day' für Diary-Tage, 'food' für Mahlzeiten; color ist der Index in FLAG_COLORS (static/js/lib/flags.js)
+'''
+
+def create_flag_table():
+    init_query("CREATE TABLE IF NOT EXISTS flag (id int not null Auto_increment, user_id int, scope varchar(10), name varchar(40), color int, PRIMARY KEY (id), UNIQUE (user_id, scope, name))")
+
+def create_diary_flag_table():
+    init_query("CREATE TABLE IF NOT EXISTS diary_flag (user_id int, date DATE, flag_id int, PRIMARY KEY (user_id, date, flag_id))")
+
+def create_food_flag_table():
+    init_query("CREATE TABLE IF NOT EXISTS food_flag (food_id int, flag_id int, PRIMARY KEY (food_id, flag_id))")
 
 '''
 Skills
@@ -89,6 +103,9 @@ def create_all():
     create_night_table()
     create_day_table()
     create_food_table()
+    create_flag_table()
+    create_diary_flag_table()
+    create_food_flag_table()
     create_skills_table()
 
     create_blocked_ip_table()

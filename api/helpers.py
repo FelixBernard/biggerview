@@ -98,6 +98,12 @@ def to_json_value(value):
 def to_json_rows(rows:list) -> list:
     return [{key: to_json_value(value) for key, value in row.items()} for row in rows]
 
+def split_ids(rows:list, key:str="flag_ids") -> list:
+    """GROUP_CONCAT liefert die ids als Text "3,7", daraus wird [3, 7]."""
+    for row in rows:
+        row[key] = [int(i) for i in row[key].split(",")] if row[key] else []
+    return rows
+
 
 def upsert(table:str, user_id:int, date, values:dict):
     columns = ["user_id", "date"] + list(values)

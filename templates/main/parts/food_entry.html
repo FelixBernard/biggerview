@@ -1,0 +1,19 @@
+{# Eingabe einer Mahlzeit, Logik in static/js/lib/food.js. with_date zeigt ein eigenes Datumsfeld #}
+<form class="food-entry" id="food-entry" autocomplete="off">
+    {% if with_date %}
+    <label>Datum <input type="date" name="date" class="track-input" required></label>
+    {% endif %}
+    <label>Uhrzeit <input type="time" name="time" class="track-input" required></label>
+    <label class="grow">Was <input type="text" name="food" list="food-suggestions" class="track-input" placeholder="z.B. Nudeln mit Pesto" required></label>
+    <div class="field">Menge
+        <div class="segmented">
+            <button type="button" value="1">klein</button>
+            <button type="button" value="2">normal</button>
+            <button type="button" value="3">groß</button>
+        </div>
+    </div>
+    <div class="field">Flags <button type="button" class="flag-button"></button></div>
+    <button class="button" type="submit">Hinzufügen</button>
+    <span class="form-message"></span>
+    <datalist id="food-suggestions"></datalist>
+</form>

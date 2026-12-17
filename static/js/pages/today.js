@@ -1,10 +1,9 @@
 const date_input = document.getElementById('track-date');
 const night_form = document.getElementById('night-form');
 const day_form = document.getElementById('day-form');
-const food_form = document.getElementById('food-form');
-
-const SIZES = {1: 'klein', 2: 'normal', 3: 'groß'};
-const FOOD_COLUMNS = {"time": "Uhrzeit", "food": "Was", "size": "Menge", "tags": "Tags"};
+const food_edit = document.getElementById('food-edit');
+let food = [];
+let food_editing = false;
 
 function form_values(form) {
     const values = {"date": date_input.value};
@@ -44,16 +43,17 @@ function save(form, path, button, status_id) {
     });
 }
 
-function show_food(list) {
-    const rows = fill_table(document.getElementById('food-table'), FOOD_COLUMNS, list, (cell, key, item) => {
-        cell.textContent = key === 'size' ? (SIZES[item.size] ?? '') : (item[key] ?? '');
-        if (key === 'food') cell.className = 'wide';
-    });
-    rows.forEach((row, i) => add_row_menu(row, [
-        {label: 'Als neue Mahlzeit übernehmen', icon: 'copy', action: () => fill_form(food_form, list[i])},
-        'separator',
-        {label: 'Löschen', icon: 'trash', danger: true, action: () => post('/api/track/food_delete', {"id": list[i].id}).then(load)}
-    ]));
+function show_food() {
+    show_food_table(document.getElementById('food-table'), food, {editing: food_editing, on_change: load_food});
+}
+
+function load_food() {
+    post('/api/track/get', {"date": date_input.value})
+    .then(data => {
+        food = data.body.massage.food;
+        show_food();
+    })
+    .catch(error => console.error('Error:', error));
 }
 
 function load() {
@@ -67,7 +67,8 @@ function load() {
         fill_form(day_form, masg.day);
         set_status('night-status', Object.keys(masg.night).length ? 'eingetragen' : 'noch leer');
         set_status('day-status', Object.keys(masg.day).length ? 'eingetragen' : 'noch leer');
-        show_food(masg.food);
+        food = masg.food;
+        show_food();
     })
     .catch(error => console.error('Error:', error));
 }
@@ -81,23 +82,19 @@ function shift_day(days) {
 
 document.getElementById('save-night').addEventListener('click', (event) => save(night_form, '/api/track/night', event.currentTarget, 'night-status'));
 document.getElementById('save-day').addEventListener('click', (event) => save(day_form, '/api/track/day', event.currentTarget, 'day-status'));
-document.getElementById('add-food').addEventListener('click', (event) => {
-    const button = event.currentTarget;
-    post('/api/track/food', form_values(food_form))
-    .then(data => {
-        flash(button, data.body.status === 'ok');
-        if (data.body.status === 'ok') {
-            food_form.reset();
-            load();
-        }
-    })
-    .catch(error => console.error('Error:', error));
+food_edit.innerHTML = icon('edit');
+food_edit.addEventListener('click', () => {
+    food_editing = !food_editing;
+    food_edit.classList.toggle('active', food_editing);
+    show_food();
 });
+document.addEventListener('flags-changed', show_food);
 document.getElementById('day-before').addEventListener('click', () => shift_day(-1));
 document.getElementById('day-after').addEventListener('click', () => shift_day(1));
 date_input.addEventListener('change', load);
 
 window.onload = function() {
     date_input.value = new URLSearchParams(window.location.search).get('date') ?? local_date(new Date());
-    load();
+    setup_food_entry(document.getElementById('food-entry'), () => date_input.value, load_food);
+    Promise.all([load_flags('food'), load_food_suggestions()]).then(load);
 }

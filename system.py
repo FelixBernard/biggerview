@@ -1,5 +1,6 @@
 from datetime import datetime
 import sql.init as init_files
+from sql.migrate import migrate
 import sql.sql as sql
 from user.user import Admin
 from scripts.func import hash_in, generate_confirmation_code
@@ -7,6 +8,7 @@ from config import Config
 
 def init_server(set_admin_manually:bool=True):
     init_files.create_all()
+    migrate()
     print("Datenbanken gecheckt/erstellt")
 
     create_admin = False
@@ -79,14 +81,7 @@ def add_diary_entry():
         try:
             formatted_date = datetime.strptime(date_str, "%d-%m-%Y").date()
             
-            sql.insert_diary(
-                date=formatted_date, 
-                user_id=user_id, 
-                diarytext="Heute", 
-                flags="none", 
-                sleepid=1, 
-                eatid=1
-            )
+            sql.insert_diary(date=formatted_date, user_id=user_id, diarytext="Heute")
             print("Diary entry added.")
             
         except Exception as e:

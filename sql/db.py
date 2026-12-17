@@ -30,6 +30,25 @@ def init_query(query, parameters=None):
 def insert_query(query, parameters=None):
     return init_query(query, parameters)
 
+def run_queries(queries:list):
+    """Führt [(query, parameters), ...] in einer Transaktion aus. Gibt False oder den Fehler als Text zurück, bei einem Fehler wird nichts übernommen."""
+    try:
+        database = connect()
+    except mysql.connector.Error as e:
+        return str(e)
+    cursor = database.cursor()
+    try:
+        for query, parameters in queries:
+            cursor.execute(query, parameters)
+        database.commit()
+        return False
+    except Exception as e:
+        database.rollback()
+        return str(e)
+    finally:
+        cursor.close()
+        database.close()
+
 def universel_db_query(query, with_col_names:bool=True, parameters:tuple=None):
     """Gibt (Liste von dicts, err) zurück. with_col_names setzt eine Zeile mit den Spaltennamen an den Anfang."""
     try:
