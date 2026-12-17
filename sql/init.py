@@ -38,17 +38,19 @@ def create_general_admin_key_table():
 def create_diary_table():
     init_query("CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, flags text, sleepid int, eatid int, PRIMARY KEY (user_id, date))")
 
-def create_eat_table():
-    init_query("CREATE TABLE IF NOT EXISTS eat (user_id int, date DATE, eatid int, weight float)")
+'''
+Tracking
+night.date ist der Tag, an dem man aufgewacht ist
+'''
 
-def create_meal_table():
-    init_query("CREATE TABLE IF NOT EXISTS meal (user_id int, eatid int, mealid int, weight float)")
+def create_night_table():
+    init_query("CREATE TABLE IF NOT EXISTS night (user_id int, date DATE, bedtime DATETIME, waketime DATETIME, latency int, wakeups int, quality int, rested int, location varchar(100), note text, PRIMARY KEY (user_id, date))")
 
-def create_mealocc_table():
-    init_query("CREATE TABLE IF NOT EXISTS mealocc (mealid int, name text, kcal float, carbs float, protein float, fat float)")
+def create_day_table():
+    init_query("CREATE TABLE IF NOT EXISTS day (user_id int, date DATE, mood int, energy int, stress int, weight float, sport_minutes int, sport_kind varchar(100), sport_end TIME, caffeine int, last_caffeine TIME, alcohol int, nap_minutes int, sick bool, note text, PRIMARY KEY (user_id, date))")
 
-def create_sleep_table():
-    init_query("CREATE TABLE IF NOT EXISTS sleep (user_id int, date DATE, sleeptime float, sleepid int)")
+def create_food_table():
+    init_query("CREATE TABLE IF NOT EXISTS food (id int not null Auto_increment, user_id int, date DATE, time TIME, food text, size int, tags text, PRIMARY KEY (id))")
 
 '''
 Skills

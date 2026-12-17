@@ -1,0 +1,68 @@
+{% extends "main/overlay.html" %} {% block content %}
+<script src="{{ url_for('static', filename='js/main/today.js') }}" defer></script>
+<div class="main-offset">
+    <div id="main-div" class="main-div">
+        <div class="box">
+            <div class="button-wrapper"><button class="button" id="day-before">&lt;</button></div>
+            <div class="button-wrapper"><input type="date" id="track-date" class="track-input"></div>
+            <div class="button-wrapper"><button class="button" id="day-after">&gt;</button></div>
+        </div>
+
+        <div class="box track-box">
+            <h2>Nacht</h2>
+            <form id="night-form" class="track-form">
+                <label>Ins Bett <input type="time" name="bedtime" class="track-input"></label>
+                <label>Aufgewacht <input type="time" name="waketime" class="track-input"></label>
+                <label>Einschlafen (min) <input type="number" name="latency" min="0" class="track-input"></label>
+                <label>Wach geworden (mal) <input type="number" name="wakeups" min="0" class="track-input"></label>
+                <label>Schlafqualität (1-10) <input type="number" name="quality" min="1" max="10" class="track-input"></label>
+                <label>Erholt (1-10) <input type="number" name="rested" min="1" max="10" class="track-input"></label>
+                <label>Wo <input type="text" name="location" list="locations" class="track-input"></label>
+                <label>Notiz <input type="text" name="note" class="track-input"></label>
+                <datalist id="locations"><option value="Zuhause"></datalist>
+            </form>
+            <div class="button-wrapper"><button class="button" id="save-night">Nacht speichern</button></div>
+        </div>
+
+        <div class="box track-box">
+            <h2>Tag</h2>
+            <form id="day-form" class="track-form">
+                <label>Stimmung (1-10) <input type="number" name="mood" min="1" max="10" class="track-input"></label>
+                <label>Energie (1-10) <input type="number" name="energy" min="1" max="10" class="track-input"></label>
+                <label>Stress (1-10) <input type="number" name="stress" min="1" max="10" class="track-input"></label>
+                <label>Gewicht (kg) <input type="number" name="weight" step="0.1" min="0" class="track-input"></label>
+                <label>Sport (min) <input type="number" name="sport_minutes" min="0" class="track-input"></label>
+                <label>Sportart <input type="text" name="sport_kind" class="track-input"></label>
+                <label>Sport bis <input type="time" name="sport_end" class="track-input"></label>
+                <label>Koffein (Tassen) <input type="number" name="caffeine" min="0" class="track-input"></label>
+                <label>Letztes Koffein <input type="time" name="last_caffeine" class="track-input"></label>
+                <label>Alkohol (Getränke) <input type="number" name="alcohol" min="0" class="track-input"></label>
+                <label>Mittagsschlaf (min) <input type="number" name="nap_minutes" min="0" class="track-input"></label>
+                <label>Krank <input type="checkbox" name="sick"></label>
+                <label>Notiz <input type="text" name="note" class="track-input"></label>
+            </form>
+            <div class="button-wrapper"><button class="button" id="save-day">Tag speichern</button></div>
+        </div>
+
+        <div class="box track-box">
+            <h2>Essen</h2>
+            <form id="food-form" class="track-form">
+                <label>Uhrzeit <input type="time" name="time" class="track-input"></label>
+                <label>Was <input type="text" name="food" class="track-input"></label>
+                <label>Menge
+                    <select name="size" class="track-input">
+                        <option value="">-</option>
+                        <option value="1">klein</option>
+                        <option value="2">normal</option>
+                        <option value="3">groß</option>
+                    </select>
+                </label>
+                <label>Tags <input type="text" name="tags" placeholder="z.B. zucker, fleisch, scharf" class="track-input"></label>
+            </form>
+            <div class="button-wrapper"><button class="button" id="add-food">Essen hinzufügen</button></div>
+            <table id="food-table"></table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
