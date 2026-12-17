@@ -11,6 +11,9 @@
     --primary: #338ced;
     --danger: #eb6263;
     --good: #0aac23;
+    --positive: #338ced;
+    --negative: #eb6263;
+    --neutral: #383838;
     --radius: 0.6rem;
     --font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -375,6 +378,12 @@ tr:hover .row-handle button, .row-handle button:focus-visible {
     font-size: 0.75rem;
 }
 
+.menu-info {
+    padding: 0.3rem 0.6rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
 .menu-separator {
     height: 1px;
     margin: 0.3rem 0;
@@ -402,4 +411,137 @@ tr:hover .row-handle button, .row-handle button:focus-visible {
 .button:disabled {
     opacity: 0.4;
     cursor: default;
+}
+
+/* Analyse */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.stat strong {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.chart {
+    position: relative;
+    height: 15rem;
+}
+
+.ranking-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 14rem) 1fr 3.5rem 4.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    background: none;
+    border: none;
+    border-radius: 0.3rem;
+    color: var(--foreground);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ranking-row:hover, .ranking-row.selected {
+    background-color: var(--accent);
+}
+
+.ranking-row.few {
+    opacity: 0.5;
+}
+
+.ranking-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+    position: relative;
+    height: 0.6rem;
+}
+
+.bar-track::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -0.2rem;
+    bottom: -0.2rem;
+    width: 1px;
+    background-color: var(--border);
+}
+
+.bar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.bar.positive {
+    left: 50%;
+    background-color: var(--positive);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.bar.negative {
+    right: 50%;
+    background-color: var(--negative);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.badge {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+.badge.strong {
+    color: var(--foreground);
+    border-color: var(--muted);
+}
+
+.badge.hint {
+    color: var(--muted);
+}
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1rem;
+}
+
+.legend .badge {
+    margin-right: 0.3rem;
+}
+
+#matrix td.cell {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+#matrix td.cell.few {
+    opacity: 0.45;
+}
+
+#matrix td.cell:hover {
+    outline: 1px solid var(--muted);
+    outline-offset: -1px;
 }

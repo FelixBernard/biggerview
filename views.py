@@ -49,6 +49,14 @@ def skills():
     response.set_data(render_template("main/skills.html", user=tmp_user))
     return tmp_user.response
 
+@views.route("/analysis")
+def analysis():
+    tmp_user, response = set_up_user(request, make_response(""))
+    if tmp_user.rank == "client":
+        return redirect(url_for("views.login"))
+    response.set_data(render_template("main/analysis.html", user=tmp_user))
+    return response
+
 @views.route("/profile")
 def profile():
     tmp_user, response = set_up_user(request, make_response(""))

@@ -1,0 +1,77 @@
+{% extends "main/overlay.html" %} {% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/main/analysis.js') }}" defer></script>
+<div class="page-header">
+    <div>
+        <h1>Analyse</h1>
+        <p>Werte vom Tag und Abend vor einer Nacht gegen deinen Schlaf. Ein Zusammenhang ist noch keine Ursache.</p>
+    </div>
+    <div class="toolbar">
+        <label class="muted" for="outcome">Ergebnis</label>
+        <select id="outcome" class="track-input"></select>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="card stat"><span class="muted">Nächte</span><strong id="stat-nights">-</strong></div>
+    <div class="card stat"><span class="muted">Ø Schlaf</span><strong id="stat-sleep">-</strong></div>
+    <div class="card stat"><span class="muted">Ø Qualität</span><strong id="stat-quality">-</strong></div>
+    <div class="card stat"><span class="muted">Ø ins Bett</span><strong id="stat-bedtime">-</strong></div>
+</div>
+
+<div class="grid">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="ranking-title">Was hängt damit zusammen</h2>
+                <p class="card-description">Korrelation r von -1 bis 1, sortiert nach Stärke. Klick auf eine Zeile für das Streudiagramm.</p>
+            </div>
+        </div>
+        <div id="ranking"></div>
+        <div class="legend">
+            <p class="card-description"><span class="badge strong">deutlich</span> bleibt auch auffällig, wenn man berücksichtigt, wie viele Zusammenhänge gleichzeitig getestet werden (q &lt; 0.05)</p>
+            <p class="card-description"><span class="badge hint">Hinweis</span> für sich allein auffällig (p &lt; 0.05), kann aber Zufall sein</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="scatter-title">Streudiagramm</h2>
+                <p class="card-description" id="scatter-description">Wähle links einen Wert.</p>
+            </div>
+        </div>
+        <div class="chart"><canvas id="scatter-chart"></canvas></div>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Schlafdauer</h2><p class="card-description">Zeit im Bett ohne Einschlafdauer</p></div></div>
+        <div class="chart"><canvas id="sleep-chart"></canvas></div>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Schlafqualität</h2><p class="card-description">1 bis 10</p></div></div>
+        <div class="chart"><canvas id="quality-chart"></canvas></div>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Ins Bett</h2><p class="card-description">Uhrzeit</p></div></div>
+        <div class="chart"><canvas id="bedtime-chart"></canvas></div>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Gewicht</h2><p class="card-description">kg</p></div></div>
+        <div class="chart"><canvas id="weight-chart"></canvas></div>
+    </section>
+</div>
+
+<section class="card" style="margin-top: 1rem;">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Alle Zusammenhänge</h2>
+            <p class="card-description">Blau: mehr davon geht mit höherem Ergebnis einher, rot: mit niedrigerem. Blasse Werte haben weniger als 10 Nächte. Klick auf eine Zelle für das Streudiagramm.</p>
+        </div>
+    </div>
+    <div class="table-wrapper"><table id="matrix"></table></div>
+</section>
+{% endblock %}

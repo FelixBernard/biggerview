@@ -17,7 +17,7 @@
     <body>
         <nav id="navbar">
             <a class="nav-brand" href="/"><img src="{{ url_for('static', filename='img/main.png') }}" alt="">BiggerView</a>
-            {% for path, name in [("/", "Diary"), ("/today", "Today"), ("/sleep", "Sleep"), ("/eat", "Eat"), ("/skills", "Skills")] %}
+            {% for path, name in [("/", "Diary"), ("/today", "Today"), ("/sleep", "Sleep"), ("/analysis", "Analyse"), ("/eat", "Eat"), ("/skills", "Skills")] %}
             <a class="nav-link{% if request.path == path %} active{% endif %}" href="{{ path }}">{{ name }}</a>
             {% endfor %}
             <span class="nav-spacer"></span>

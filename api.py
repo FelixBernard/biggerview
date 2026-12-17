@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 from scripts.func import hash_in, create_post_response, generate_confirmation_code
 from user.user import Admin, Member
 from scripts.user_setup import set_up_user
+from scripts import analysis
 from config import Config
 
 api = Blueprint(__name__, "api")
@@ -428,3 +429,25 @@ def track_nights():
     if err:
         return jsonify(create_post_response('err', [])), 500
     return jsonify(create_post_response('ok', {"datas": to_json_rows(liste)})), 200
+
+@api.route("track/analysis", methods=['POST'])
+def track_analysis():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    nights, err_n = sql.universel_db_query("SELECT * FROM night WHERE user_id = %s ORDER BY date", False, (temp_user.id,))
+    days, err_d = sql.universel_db_query("SELECT * FROM day WHERE user_id = %s ORDER BY date", False, (temp_user.id,))
+    foods, err_f = sql.universel_db_query("SELECT date, time, size, tags FROM food WHERE user_id = %s", False, (temp_user.id,))
+    if err_n or err_d or err_f:
+        return jsonify(create_post_response('err', [])), 500
+
+    rows, features = analysis.build_rows(nights, days, foods)
+    masg = {
+        # als Liste, jsonify sortiert sonst die Schlüssel
+        "outcomes": list(analysis.OUTCOMES.items()),
+        "features": list(features.items()),
+        "correlations": analysis.correlations(rows, features),
+        "nights": to_json_rows(rows),
+        "days": [{"date": day["date"].isoformat(), "weight": day["weight"], "mood": day["mood"], "stress": day["stress"]} for day in days],
+    }
+    return jsonify(create_post_response('ok', masg)), 200

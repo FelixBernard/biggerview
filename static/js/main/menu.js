@@ -1,5 +1,5 @@
 // Menü, das sich beim Klick auf ein Element öffnet.
-// items: [{label, icon, hint, danger, action}] oder 'separator'
+// items: [{label, icon, hint, danger, action}], {info} als reine Textzeile oder 'separator'
 
 const ICONS = {
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
@@ -34,6 +34,10 @@ function open_menu(event, items) {
     items.forEach(item => {
         if (item === 'separator') {
             menu.appendChild(Object.assign(document.createElement('div'), {className: 'menu-separator'}));
+            return;
+        }
+        if (item.info) {
+            menu.appendChild(Object.assign(document.createElement('div'), {className: 'menu-info', textContent: item.info}));
             return;
         }
         const button = document.createElement('button');
