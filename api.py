@@ -209,3 +209,199 @@ def add_all():
             return jsonify({"status": "err"}), 500
         day += timedelta(days=1)
     return jsonify({"status": "ok"})
+
+'''
+Tracking
+'''
+
+# Feldname -> Typ. (min, max) heißt int in diesem Bereich
+NIGHT_FIELDS = {
+    "bedtime": "time",
+    "waketime": "time",
+    "latency": "int",
+    "wakeups": "int",
+    "quality": (1, 10),
+    "rested": (1, 10),
+    "location": "text",
+    "note": "text",
+}
+
+DAY_FIELDS = {
+    "mood": (1, 10),
+    "energy": (1, 10),
+    "stress": (1, 10),
+    "weight": "float",
+    "sport_minutes": "int",
+    "sport_kind": "text",
+    "sport_end": "time",
+    "caffeine": "int",
+    "last_caffeine": "time",
+    "alcohol": "int",
+    "nap_minutes": "int",
+    "sick": "bool",
+    "note": "text",
+}
+
+FOOD_FIELDS = {
+    "time": "time",
+    "food": "text",
+    "size": (1, 3),
+    "tags": "text",
+}
+
+def parse_fields(data:dict, fields:dict) -> dict:
+    """Wandelt die Formularwerte in DB-Werte um, leere Felder werden NULL. Wirft ValueError."""
+    values = {}
+    for name, kind in fields.items():
+        raw = data.get(name)
+        if raw is None or raw == '':
+            values[name] = None
+        elif kind == "time":
+            values[name] = datetime.strptime(raw, "%H:%M").time()
+        elif kind == "text":
+            values[name] = str(raw).strip()
+        elif kind == "bool":
+            values[name] = bool(raw)
+        elif kind == "float":
+            values[name] = float(raw)
+        else:
+            low, high = kind if isinstance(kind, tuple) else (0, None)
+            value = int(raw)
+            if value < low or (high is not None and value > high):
+                raise ValueError(f"{name} muss zwischen {low} und {high} liegen")
+            values[name] = value
+    return values
+
+def to_json_value(value):
+    if isinstance(value, timedelta):  # mysql gibt TIME als timedelta zurück
+        minutes = int(value.total_seconds()) // 60
+        return f"{minutes // 60:02d}:{minutes % 60:02d}"
+    if isinstance(value, datetime):
+        return value.strftime("%H:%M")
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    return value
+
+def to_json_rows(rows:list) -> list:
+    return [{key: to_json_value(value) for key, value in row.items()} for row in rows]
+
+def upsert(table:str, user_id:int, date, values:dict):
+    columns = ["user_id", "date"] + list(values)
+    updates = ", ".join(f"{col} = VALUES({col})" for col in values)
+    query = f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({', '.join(['%s'] * len(columns))}) ON DUPLICATE KEY UPDATE {updates}"
+    return sql.insert_query(query, (user_id, date, *values.values()))
+
+def read_date(data:dict):
+    return datetime.strptime(data['date'], "%Y-%m-%d").date()
+
+@api.route("track/get", methods=['POST'])
+def track_get():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    try:
+        date = read_date(request.get_json())
+    except (TypeError, KeyError, ValueError):
+        return jsonify(create_post_response('err', 'Ungültiges Datum')), 400
+
+    night, err_n = sql.universel_db_query("SELECT * FROM night WHERE user_id = %s AND date = %s", False, (temp_user.id, date))
+    day, err_d = sql.universel_db_query("SELECT * FROM day WHERE user_id = %s AND date = %s", False, (temp_user.id, date))
+    food, err_f = sql.universel_db_query("SELECT id, time, food, size, tags FROM food WHERE user_id = %s AND date = %s ORDER BY time", False, (temp_user.id, date))
+    if err_n or err_d or err_f:
+        return jsonify(create_post_response('err', [])), 500
+    masg = {
+        "night": to_json_rows(night)[0] if night else {},
+        "day": to_json_rows(day)[0] if day else {},
+        "food": to_json_rows(food)
+    }
+    return jsonify(create_post_response('ok', masg)), 200
+
+@api.route("track/night", methods=['POST'])
+def track_night():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    data = request.get_json()
+    try:
+        date = read_date(data)
+        values = parse_fields(data, NIGHT_FIELDS)
+    except (TypeError, KeyError, ValueError) as e:
+        return jsonify(create_post_response('err', str(e))), 400
+
+    # Aufwachen ist an date, ins Bett davor: gleicher Tag wenn vor dem Aufwachen, sonst Vortag
+    if values["waketime"] is not None:
+        values["waketime"] = datetime.combine(date, values["waketime"])
+    if values["bedtime"] is not None:
+        bedtime = datetime.combine(date, values["bedtime"])
+        if values["waketime"] is None or bedtime >= values["waketime"]:
+            bedtime -= timedelta(days=1)
+        values["bedtime"] = bedtime
+
+    if upsert("night", temp_user.id, date, values):
+        return jsonify(create_post_response('err', [])), 500
+    return jsonify(create_post_response('ok', [])), 200
+
+@api.route("track/day", methods=['POST'])
+def track_day():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    data = request.get_json()
+    try:
+        date = read_date(data)
+        values = parse_fields(data, DAY_FIELDS)
+    except (TypeError, KeyError, ValueError) as e:
+        return jsonify(create_post_response('err', str(e))), 400
+
+    if upsert("day", temp_user.id, date, values):
+        return jsonify(create_post_response('err', [])), 500
+    return jsonify(create_post_response('ok', [])), 200
+
+@api.route("track/food", methods=['POST'])
+def track_food():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    data = request.get_json()
+    try:
+        date = read_date(data)
+        values = parse_fields(data, FOOD_FIELDS)
+    except (TypeError, KeyError, ValueError) as e:
+        return jsonify(create_post_response('err', str(e))), 400
+    if values["time"] is None or values["food"] is None:
+        return jsonify(create_post_response('err', 'Uhrzeit und Essen fehlen')), 400
+
+    err = sql.insert_query("INSERT INTO food (user_id, date, time, food, size, tags) VALUES (%s, %s, %s, %s, %s, %s)",
+        (temp_user.id, date, values["time"], values["food"], values["size"], values["tags"]))
+    if err:
+        return jsonify(create_post_response('err', [])), 500
+    return jsonify(create_post_response('ok', [])), 200
+
+@api.route("track/food_delete", methods=['POST'])
+def track_food_delete():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    err = sql.insert_query("DELETE FROM food WHERE id = %s AND user_id = %s", (request.get_json().get('id'), temp_user.id))
+    if err:
+        return jsonify(create_post_response('err', [])), 500
+    return jsonify(create_post_response('ok', [])), 200
+
+@api.route("track/nights", methods=['POST'])
+def track_nights():
+    temp_user, response = set_up_user(request, make_response(""))
+    if temp_user.rank == 'client':
+        abort(401)
+    try:
+        offset = int(request.get_json()['offset'])
+    except (TypeError, KeyError, ValueError):
+        return jsonify(create_post_response('err', 'offset fehlt')), 400
+    liste, err = sql.universel_db_query("""
+        SELECT n.date, n.bedtime, n.waketime, TIMESTAMPDIFF(MINUTE, n.bedtime, n.waketime) - COALESCE(n.latency, 0) AS sleep_minutes,
+            n.latency, n.wakeups, n.quality, n.rested, n.location,
+            (SELECT max(f.time) FROM food f WHERE f.user_id = n.user_id AND f.date = DATE_SUB(n.date, INTERVAL 1 DAY)) AS last_food
+        FROM night n WHERE n.user_id = %s ORDER BY n.date DESC LIMIT 50 OFFSET %s
+    """, False, (temp_user.id, offset*50))
+    if err:
+        return jsonify(create_post_response('err', [])), 500
+    return jsonify(create_post_response('ok', {"datas": to_json_rows(liste)})), 200

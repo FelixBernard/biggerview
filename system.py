@@ -17,10 +17,9 @@ def init_server(set_admin_manually:bool=True):
     init_files.create_general_admin_key_table()
 
     init_files.create_diary_table()
-    init_files.create_eat_table()
-    init_files.create_meal_table()
-    init_files.create_mealocc_table()
-    init_files.create_sleep_table()
+    init_files.create_night_table()
+    init_files.create_day_table()
+    init_files.create_food_table()
     init_files.create_skills_table()
     
     # System Datenbanken
