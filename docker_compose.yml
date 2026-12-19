@@ -19,23 +19,24 @@ services:
     restart: unless-stopped
 
   db:
-    image: mysql:8.0
+    image: mariadb:11.4
     # nur vom Rechner selbst erreichbar, nicht von außen
     ports:
       - "127.0.0.1:3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpasswort}
-      MYSQL_DATABASE: biggerview
-      MYSQL_USER: flaskuser
-      MYSQL_PASSWORD: ${DB_PASSWORD:-deinpasswort}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpasswort}
+      MARIADB_DATABASE: biggerview
+      MARIADB_USER: flaskuser
+      MARIADB_PASSWORD: ${DB_PASSWORD:-deinpasswort}
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 10
+    # eigener Name, MariaDB kann das Volume von MySQL 8 nicht lesen
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mariadb_data:/var/lib/mysql
     restart: unless-stopped
 
 volumes:
-  mysql_data:
+  mariadb_data:
