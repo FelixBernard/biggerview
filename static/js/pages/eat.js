@@ -53,7 +53,7 @@ function filter_by(flag_id) {
     load();
 }
 
-// Filterauswahl und Flag-Karte
+// filter picker and flag card
 function show_flag_list() {
     const selected = flag_filter.value;
     flag_filter.replaceChildren(new Option('Alle Flags', ''), ...flags.food.map(flag => new Option(flag.name, flag.id)));
@@ -78,7 +78,7 @@ function show_flag_list() {
     }));
 }
 
-// nach Hinzufügen, Löschen oder Verschieben: Verlauf, Zahlen und Zähler der Flags neu laden
+// after adding, deleting or moving: reload the history, the numbers and the flag counts
 function reload() {
     load();
     load_stats();
@@ -114,7 +114,7 @@ document.addEventListener('flags-changed', () => {
     show();
     show_stats();
     show_flag_list();
-    if (flag_filter.value !== filter) filter_by('');   // Filter-Flag wurde gelöscht
+    if (flag_filter.value !== filter) filter_by('');   // the filter flag was deleted
 });
 
 window.onload = function() {

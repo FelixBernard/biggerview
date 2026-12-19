@@ -8,7 +8,7 @@ from scripts.func import hash_in
 
 def token_files():
     print("not implemented")
-    # sql_token = input('Passwort für den sql root: ')
+    # sql_token = input('Password of the sql root: ')
     # google_token = input('Google mail token: ')
     # with open('sql/sql_token.py', 'a') as datei:
     #     datei.writelines(f"SQL_TOKEN = '{sql_token}'")
@@ -54,23 +54,23 @@ def rebuilt_database():
     create_database()
 
 def set_password():
-    email = input('E-Mail: ')
-    password = getpass.getpass('Neues Passwort: ')
-    if not password or password != getpass.getpass('Nochmal: '):
-        print('Passwörter sind leer oder verschieden -- nichts geändert')
+    email = input('Email: ')
+    password = getpass.getpass('New password: ')
+    if not password or password != getpass.getpass('Again: '):
+        print('The passwords are empty or differ -- nothing changed')
         return
     config, err = sql.universel_db_query("SELECT salt FROM bvsystem", False)
     if err or not config:
-        print('Kein Salt in bvsystem, die App muss einmal gestartet sein -- nichts geändert')
+        print('No salt in bvsystem, the app has to be started once first -- nothing changed')
         return
     users, err = sql.universel_db_query("SELECT email FROM user WHERE email = %s", False, (email,))
     if err or not users:
-        print(f'{email} gibt es nicht -- nichts geändert')
+        print(f'{email} does not exist -- nothing changed')
         return
     if sql.insert_query("UPDATE user SET password = %s WHERE email = %s", (hash_in(password + config[0]["salt"]), email)):
-        print('Fehler beim Speichern -- nichts geändert')
+        print('Saving failed -- nothing changed')
         return
-    print(f'Passwort für {email} geändert')
+    print(f'Password of {email} changed')
 
 if __name__ == '__main__':
     dic = {
@@ -93,7 +93,7 @@ if __name__ == '__main__':
             for i in dic:
                 print(i)
     else:
-        while ((i := input('aktion(quit zum beenden): ')) != 'quit'):
+        while ((i := input('Action (quit to exit): ')) != 'quit'):
             if i in dic:
                 dic[i]()
             else:

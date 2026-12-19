@@ -1,6 +1,6 @@
 from sql.db import init_query, insert_query, run_queries, universel_db_query  # noqa: F401
 
-COLOR_COUNT = 8    # Farben für Flags und Skills, siehe COLORS in static/js/lib/common.js
+COLOR_COUNT = 8    # colors for flags and skills, see COLORS in static/js/lib/common.js
 
 def insert_general_user_table(email, password) -> bool:
     return init_query("INSERT INTO user VALUES (%s, %s)", (email, password))
@@ -143,7 +143,7 @@ def get_flag(user_id:int, scope:str, name:str):
     return None if err or not rows else rows[0]
 
 def get_or_create_flag(user_id:int, scope:str, name:str):
-    """Gibt das Flag als dict zurück, legt es mit der nächsten Farbe an, falls es fehlt. None bei Fehler."""
+    """Returns the flag as a dict, creates it with the next color if it is missing. None on an error."""
     flag = get_flag(user_id, scope, name)
     if flag:
         return flag

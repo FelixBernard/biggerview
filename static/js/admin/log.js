@@ -59,7 +59,7 @@ button_show.addEventListener('click', (event) => {
                     }
                 }
                 let buttonCell = row.insertCell();
-                // damit die erste reihe kein button hat, funktioniert leider nicht für db's die keine id haben
+                // so the first row has no button, does not work for tables without an id
                 if (item['id'] == 'id'){
                     buttonCell.appendChild(document.createElement('p'));
                 }

@@ -4,7 +4,7 @@
     gap: 1rem;
 }
 
-/* Heatmap: Spalten sind Wochen, Zeilen Mo bis So */
+/* Heatmap: columns are weeks, rows Monday to Sunday */
 
 .heatmap-scroll {
     overflow-x: auto;
@@ -17,7 +17,7 @@
     gap: 3px;
 }
 
-/* das Jahr füllt die Breite, auf dem Handy wird gescrollt */
+/* the year fills the width, on the phone it scrolls */
 .heatmap.labeled {
     grid-template-columns: 1.6rem;
     grid-auto-columns: minmax(9px, 1fr);
@@ -25,7 +25,7 @@
     min-width: 38rem;
 }
 
-/* line-height 0, damit die Beschriftung die Zeilen nicht höher macht als die Zellen */
+/* line-height 0 so the labels do not make the rows taller than the cells */
 .heat-label {
     align-self: center;
     color: var(--muted);
@@ -81,7 +81,7 @@
     cursor: default;
 }
 
-/* Karte pro Skill */
+/* One card per skill */
 
 .skill-cards {
     display: grid;
@@ -160,7 +160,7 @@
     color: #d28e05;
 }
 
-/* wofür ein Skill mitzählt, welche für ihn zählen */
+/* what a skill counts for, which skills count for it */
 .skill-links {
     display: flex;
     flex-wrap: wrap;
@@ -185,7 +185,7 @@ a.flag:hover {
     margin-top: 0.3rem;
 }
 
-/* Seite eines Skills */
+/* Page of one skill */
 
 .back-link {
     color: var(--muted);

@@ -1,17 +1,17 @@
 # BiggerView
 
 This project is for the bigger view in your life.
-We all know that little but static progress is the key to become the best version of yourself and i want to make that visible for all topics in life. Programing, social knowlegde, cooking and everything you want.
+We all know that little but steady progress is the key to becoming the best version of yourself, and I want to make that visible for all topics in life. Programming, social knowledge, cooking and everything you want.
 
-I recommand to use the docker to run this app.
+I recommend Docker to run this app.
 
 # Setup
 
 ## Bottomup Docker
 
-I recommand docker for easy installing, maintaining and seperation
+Docker makes installing, maintaining and separating easy.
 
-To use docker get the docker_compose_example.yml file and change the root db password and the user db password
+To use Docker, get the docker_compose_example.yml file and change the root db password and the user db password.
 
 ```
 docker build -t biggerviewtest ./
@@ -76,7 +76,7 @@ The old volume stays until you delete it with `docker volume rm biggerview_mysql
 
 ## Already got a MySQL or MariaDB DB
 
-With docker take the docker_compose_example_without_db (!) file again, activate auth_with_password
+With Docker take `docker_compose_example_without_db.yml` and set `DB_HOST`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` to your database.
 
 ## Already got a MySQL or MariaDB DB and not Docker
 
@@ -91,23 +91,23 @@ On first start the tables are created and an admin `admin@admin.com` / `admin` i
 # Technical Deepdive
 
 ```
-main.py             Flask app, registriert views und api
-views.py            Seiten
-api/                JSON-Endpoints unter /api, ein Modul pro Bereich
-  helpers.py        Login-Decorator, Eingaben prüfen, Antworten
-analysis/           Auswertung: rows.py baut die Tabelle pro Nacht, stats.py rechnet
-sql/                db.py Verbindung, init.py Tabellen, migrate.py Umstellungen alter DBs, sql.py Nutzer, Logs, Flags
-scripts/, user/     Login, Sessions, Hilfsfunktionen
-static/js/lib/      von mehreren Seiten genutzt (post, Menü, Flags, Mahlzeiten, Skills)
-static/js/pages/    ein Skript pro Seite
-static/css/         base.css, components.css, pages/ für einzelne Seiten
-templates/main/parts/  Bausteine für mehrere Seiten
+main.py             Flask app, registers views and api
+views.py            pages
+api/                JSON endpoints under /api, one module per area
+  helpers.py        login decorator, input checks, responses
+analysis/           rows.py builds the table per night, stats.py does the math
+sql/                db.py connection, init.py tables, migrate.py changes to old databases, sql.py users, logs, flags
+scripts/, user/     login, sessions, helpers
+static/js/lib/      used by several pages (post, menus, flags, meals, skills)
+static/js/pages/    one script per page
+static/css/         base.css, components.css, pages/ for single pages
+templates/main/parts/  pieces used by several pages
 ```
 
-`night.date` ist der Tag, an dem man aufgewacht ist. Was den Schlaf beeinflusst, steht also beim Vortag.
+`night.date` is the day you woke up. Whatever influences the sleep is stored on the day before.
 
-Flags gibt es für Diary-Tage (`scope = 'day'`) und Mahlzeiten (`scope = 'food'`), verknüpft über `diary_flag` und `food_flag`. Die Analyse nimmt jedes Flag, das mindestens dreimal vorkommt, als eigenen Wert.
+Flags exist for diary days (`scope = 'day'`) and meals (`scope = 'food'`), linked through `diary_flag` and `food_flag`. The analysis uses every flag that occurs at least three times as a value of its own.
 
-Skills (`skill`) bekommen in `skill_log` pro Tag einen Eintrag mit 1 bis 3 Punkten. Das Level kommt aus der Summe der Punkte: von Level n auf n+1 braucht man 5·n Punkte (`skill_level` in `static/js/lib/skills.js`). Archivierte Skills behalten ihre Einträge, tauchen aber beim Eintragen nicht mehr auf.
+Skills (`skill`) get one entry per day with 1 to 3 points in `skill_log`. The level comes from the sum of the points: from level n to n+1 it takes 5·n points (`skill_level` in `static/js/lib/skills.js`). Archived skills keep their entries but no longer show up for new entries.
 
-Über `skill_link` zählt ein Skill für andere mit, z.B. Algorithmen für Programmieren und Uni. Ein Skill bekommt die Punkte aller Skills dazu, die für ihn zählen, ohne Obergrenze pro Tag (`CONTRIB` in `api/skills.py`). Es gibt nur eine Ebene: Ein Skill, für den andere zählen, kann selbst für keinen zählen. Notizen zu einem Skill stehen in `skill_note`, angezeigt auf `/skills/<id>`.
+Through `skill_link` a skill counts for others, e.g. Algorithmen for Programmieren and Uni. A skill gets the points of all skills that count for it on top, without a daily cap (`CONTRIB` in `api/skills.py`). There is only one level: a skill that others count for cannot count for another one itself. Notes on a skill are in `skill_note` and shown on `/skills/<id>`.

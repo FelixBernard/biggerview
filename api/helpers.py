@@ -7,7 +7,7 @@ from scripts.user_setup import set_up_user
 
 
 class BadInput(Exception):
-    """Ungültige Eingabe vom Client, wird als 400 beantwortet."""
+    """Invalid input from the client, answered with 400."""
 
 
 def ok(massage=None):
@@ -18,7 +18,7 @@ def err(massage=None, status=500):
 
 
 def login_required(route):
-    """Übergibt den eingeloggten Nutzer als ersten Parameter, sonst 401."""
+    """Passes the logged-in user as the first argument, otherwise 401."""
     @wraps(route)
     def wrapper(*args, **kwargs):
         user, response = set_up_user(request, make_response(""))
@@ -55,7 +55,7 @@ def read_int(data:dict, key:str) -> int:
 
 
 def read_ids(data:dict, key:str) -> list:
-    """Liste von ids ohne Doppelte, sortiert."""
+    """Sorted list of ids without duplicates."""
     try:
         return sorted({int(item) for item in data.get(key) or []})
     except (TypeError, ValueError):
@@ -63,8 +63,8 @@ def read_ids(data:dict, key:str) -> list:
 
 
 def parse_fields(data:dict, fields:dict) -> dict:
-    """Wandelt Formularwerte in DB-Werte um, leere Felder werden NULL.
-    fields: Feldname -> "time" | "text" | "bool" | "float" | "int" | (min, max)"""
+    """Turns form values into DB values, empty fields become NULL.
+    fields: field name -> "time" | "text" | "bool" | "float" | "int" | (min, max)"""
     values = {}
     for name, kind in fields.items():
         raw = data.get(name)
@@ -94,7 +94,7 @@ def parse_value(raw, kind):
 
 
 def to_json_value(value):
-    if isinstance(value, timedelta):  # mysql gibt TIME als timedelta zurück
+    if isinstance(value, timedelta):  # mysql returns TIME as timedelta
         minutes = int(value.total_seconds()) // 60
         return f"{minutes // 60:02d}:{minutes % 60:02d}"
     if isinstance(value, datetime):
@@ -107,7 +107,7 @@ def to_json_rows(rows:list) -> list:
     return [{key: to_json_value(value) for key, value in row.items()} for row in rows]
 
 def split_ids(rows:list, key:str="flag_ids") -> list:
-    """GROUP_CONCAT liefert die ids als Text "3,7", daraus wird [3, 7]."""
+    """GROUP_CONCAT returns the ids as text "3,7", this makes [3, 7] of it."""
     for row in rows:
         row[key] = [int(i) for i in row[key].split(",")] if row[key] else []
     return rows

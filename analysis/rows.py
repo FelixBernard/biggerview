@@ -1,10 +1,10 @@
-"""Auswertung: Werte vom Tag und Abend vor einer Nacht gegen den Schlaf korrelieren.
+"""Analysis: correlate the values of the day and evening before a night with the sleep.
 
-night.date ist der Tag des Aufwachens. Zur Nacht mit date D gehören also day, food und die Diary-Flags von D - 1.
+night.date is the day of waking up, so the night with date D goes with day, food and the diary flags of D - 1.
 """
 from datetime import datetime, timedelta, time
 
-MIN_COUNT = 3    # Flags und Orte, die seltener vorkommen, werden ignoriert
+MIN_COUNT = 3    # flags and locations that occur less often are ignored
 
 OUTCOMES = {
     "quality": "Schlafqualität",
@@ -35,7 +35,7 @@ FEATURES = {
 
 
 def hours(value):
-    """TIME (timedelta aus mysql) oder time als Stunden, z.B. 21:30 -> 21.5"""
+    """TIME (timedelta from mysql) or time as hours, e.g. 21:30 -> 21.5"""
     if value is None:
         return None
     if isinstance(value, timedelta):
@@ -53,8 +53,8 @@ def frequent(values) -> list:
 
 
 def build_rows(nights:list, days:list, foods:list, diary:list) -> tuple:
-    """Eine Zeile pro Nacht mit Ergebnis- und Einflusswerten.
-    foods und diary haben flags als Liste von Namen, diary eine Zeile pro Tag mit Eintrag."""
+    """One row per night with outcome and influence values.
+    foods and diary have flags as a list of names, diary has one row per day with an entry."""
     days_by_date = {day["date"]: day for day in days}
     day_flags = {entry["date"]: set(entry["flags"]) for entry in diary}
     foods_by_date = {}
@@ -84,7 +84,7 @@ def build_rows(nights:list, days:list, foods:list, diary:list) -> tuple:
             "latency": night["latency"],
             "wakeups": night["wakeups"],
             "mood_next": next_day.get("mood"),
-            # Stunden ab 12 Uhr am Vortag, damit 23:30 und 00:30 nebeneinander liegen
+            # hours from noon of the day before, so that 23:30 and 00:30 are next to each other
             "bedtime": (night["bedtime"] - datetime.combine(evening, time(12))).total_seconds() / 3600 + 12 if night["bedtime"] else None,
             "last_food": hours(evening_food[-1]["time"]) if evening_food else None,
             "meals": len(evening_food) if evening_food else None,

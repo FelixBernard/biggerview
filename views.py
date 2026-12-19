@@ -10,7 +10,7 @@ from user.user import Admin
 views = flask.Blueprint(__name__, "views")
 
 def page(template:str):
-    """Seite nur für eingeloggte Nutzer, sonst zum Login."""
+    """Page for logged-in users only, the others go to the login."""
     tmp_user, response = set_up_user(request, make_response(""))
     if tmp_user.rank == "client":
         return redirect(url_for("views.login"))

@@ -14,7 +14,7 @@ DAYS_PER_PAGE = 14
 
 
 def food_rows(where:str, parameters:tuple, order:str="f.time"):
-    """Mahlzeiten mit ihren Flag-ids, gibt (Liste, err) zurück."""
+    """Meals with their flag ids, returns (list, err)."""
     rows, error = sql.universel_db_query(f"""
         SELECT f.id, f.date, f.time, f.food, f.size, GROUP_CONCAT(ff.flag_id) AS flag_ids
         FROM food f LEFT JOIN food_flag ff ON ff.food_id = f.id
@@ -33,7 +33,7 @@ def track_food(user):
         raise BadInput('Uhrzeit und Essen fehlen')
     flag_ids = read_flag_ids(data)
     check_flags(user.id, "food", flag_ids)
-    # food_flag hat kein auto_increment, LAST_INSERT_ID() bleibt also die id der neuen Mahlzeit
+    # food_flag has no auto_increment, so LAST_INSERT_ID() stays the id of the new meal
     if sql.run_queries([("INSERT INTO food (user_id, date, time, food, size) VALUES (%s, %s, %s, %s, %s)",
             (user.id, date, values["time"], values["food"], values["size"]))]
             + [("INSERT INTO food_flag (food_id, flag_id) VALUES (LAST_INSERT_ID(), %s)", (flag_id,)) for flag_id in flag_ids]):
@@ -43,7 +43,7 @@ def track_food(user):
 @api.route("track/food_update", methods=['POST'])
 @login_required
 def track_food_update(user):
-    """Ändert ein Feld einer bestehenden Mahlzeit."""
+    """Changes one field of an existing meal."""
     data = json_body()
     field = data.get("field")
     if field == "date":
@@ -61,7 +61,7 @@ def track_food_update(user):
 @api.route("track/food_flags", methods=['POST'])
 @login_required
 def track_food_flags(user):
-    """Ersetzt die Flags einer Mahlzeit."""
+    """Replaces the flags of a meal."""
     data = json_body()
     food_id = read_int(data, "id")
     flag_ids = read_flag_ids(data)
@@ -89,7 +89,7 @@ def track_food_delete(user):
 @api.route("track/foods", methods=['POST'])
 @login_required
 def track_foods(user):
-    """Mahlzeiten für die Eat-Seite, seitenweise nach Tagen, optional gefiltert nach Flag oder Text."""
+    """Meals for the Eat page, paged by days, optionally filtered by flag or text."""
     data = json_body()
     offset = read_int(data, "offset")
     where, parameters = "f.user_id = %s", [user.id]
@@ -101,7 +101,7 @@ def track_foods(user):
         where += " AND f.food LIKE %s"
         parameters.append("%" + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
 
-    # nach Tagen blättern, damit ein Tag nicht auf zwei Seiten landet
+    # page by days so that a day never ends up on two pages
     dates, error = sql.universel_db_query(f"SELECT DISTINCT f.date FROM food f WHERE {where} ORDER BY f.date DESC LIMIT {DAYS_PER_PAGE} OFFSET %s",
         False, (*parameters, offset * DAYS_PER_PAGE))
     if error:
@@ -135,7 +135,7 @@ def track_food_stats(user):
 @api.route("track/food_suggestions", methods=['POST'])
 @login_required
 def track_food_suggestions(user):
-    """Bisher gegessene Gerichte, häufigste zuerst, mit Menge und Flags vom letzten Mal."""
+    """Dishes eaten so far, most frequent first, with size and flags from the last time."""
     rows, error = sql.universel_db_query("""
         SELECT x.food, x.count, x.size, GROUP_CONCAT(ff.flag_id) AS flag_ids FROM (
             SELECT id, food, size, COUNT(*) OVER (PARTITION BY food) AS count,

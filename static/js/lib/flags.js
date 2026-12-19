@@ -1,4 +1,4 @@
-// Flags markieren Diary-Tage (scope 'day') und Mahlzeiten (scope 'food'). color ist der Index in COLORS.
+// Flags mark diary days (scope 'day') and meals (scope 'food'). color is the index in COLORS.
 
 const flags = {day: [], food: []};
 
@@ -16,7 +16,7 @@ function known_flag_ids(scope, ids) {
     return ids.filter(id => find_flag(scope, id));
 }
 
-// Name, Farbe oder ein gelöschtes Flag betreffen alle Anzeigen, die Seiten zeichnen dann neu
+// a name, a color or a deleted flag affects everything shown, the pages redraw then
 function flags_changed() {
     document.dispatchEvent(new Event('flags-changed'));
 }
@@ -32,8 +32,8 @@ function show_flags(element, scope, ids) {
     element.replaceChildren(...(badges.length ? badges : [Object.assign(document.createElement('span'), {className: 'flag-empty', textContent: '+ Flag'})]));
 }
 
-// Badges eines Eintrags als Knopf, Klick öffnet die Auswahl. save(ids) gibt die Antwort der API zurück.
-// Gespeichert wird nacheinander, damit bei schnellem Klicken die letzte Auswahl gewinnt
+// the badges of an entry as a button, a click opens the picker. save(ids) returns the API response.
+// saves run one after another so that with fast clicking the last choice wins
 function flag_cell(scope, item, save) {
     const button = Object.assign(document.createElement('button'), {type: 'button', className: 'flag-button'});
     let queue = Promise.resolve();
@@ -48,8 +48,8 @@ function flag_cell(scope, item, save) {
     return button;
 }
 
-// Auswahl zum An- und Abhaken. Enter im Suchfeld hakt den Treffer an oder legt ein neues Flag an.
-// on_change(ids) kommt nach jeder Änderung
+// picker to tick and untick flags. Enter in the search field ticks the match or creates a new flag.
+// on_change(ids) runs after every change
 function open_flag_picker(event, scope, selected, on_change) {
     const chosen = new Set(known_flag_ids(scope, selected));
     const picker = Object.assign(document.createElement('div'), {className: 'menu flag-picker'});
@@ -133,7 +133,7 @@ function open_flag_picker(event, scope, selected, on_change) {
     input.focus({preventScroll: true});
 }
 
-// Name, Farbe und Löschen eines Flags. done() kommt nach Zurück oder Löschen
+// name, color and deleting of a flag. done() runs after going back or deleting
 function flag_editor(scope, flag, done, back_label = 'Zurück') {
     return item_editor({
         item: flag,
@@ -153,7 +153,7 @@ function flag_editor(scope, flag, done, back_label = 'Zurück') {
     });
 }
 
-// Editor als eigenes Popup, z.B. aus einer Liste aller Flags
+// the editor as its own popup, e.g. from a list of all flags
 function open_flag_editor(event, scope, flag) {
     const popup = Object.assign(document.createElement('div'), {className: 'menu item-popup'});
     popup.appendChild(flag_editor(scope, flag, close_menu, 'Schließen'));

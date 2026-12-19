@@ -15,7 +15,7 @@ function show_year() {
         : 'Noch keine Einträge.';
     const scroll = document.getElementById('year-heatmap');
     scroll.replaceChildren(heatmap(53, days, 6, {labels: true, selected: date_input.value, name: skill_name, on_pick: pick_date}));
-    scroll.scrollLeft = scroll.scrollWidth;   // auf dem Handy die letzten Wochen zeigen
+    scroll.scrollLeft = scroll.scrollWidth;   // show the last weeks on the phone
 }
 
 function skill_card(skill) {
@@ -45,14 +45,14 @@ function skill_card(skill) {
     const last = Object.assign(document.createElement('span'), {textContent: last_text(skill), className: is_stale(skill) ? 'stale' : ''});
     facts.append(`${skill.days} Tage geübt · ${skill.days_30} in den letzten 30 · `, last);
 
-    // Skills, für die andere mitzählen, sammeln mehr Punkte pro Tag, deshalb erst ab 6 die volle Farbe
+    // skills that others count for collect more points per day, so the full color only from 6
     const days = entries_by_date(logs, new Set([skill.id, ...children.map(child => child.id)]));
     const map = heatmap(26, days, children.length ? 6 : 3, {color: skill_color(skill), selected: date_input.value, name: skill_name, on_pick: pick_date});
     card.append(header, progress, bar, facts, skill_links(skill, skills), map);
     return card;
 }
 
-// Skills, für die andere mitzählen, zuerst, archivierte zuletzt, sonst nach Name wie von der API
+// skills that others count for first, archived ones last, otherwise by name as the API sends them
 function show_cards() {
     const has_children = (skill) => skills.some(other => other.parent_ids.includes(skill.id));
     const order = [...skills].sort((a, b) => a.archived - b.archived || has_children(b) - has_children(a));

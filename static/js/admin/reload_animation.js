@@ -5,7 +5,7 @@ button.addEventListener("click", function() {
     svg.style.transition = "transform 1s ease-in-out";
     svg.style.transform = "rotate(360deg)";
 
-    // Nach der Animation zurücksetzen
+    // reset after the animation
     setTimeout(function() {
         svg.style.transition = "none";
         svg.style.transform = "rotate(0deg)";

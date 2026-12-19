@@ -38,7 +38,7 @@ def update_diary(user):
 @api.route('diary/flags', methods=['POST'])
 @login_required
 def diary_flags(user):
-    """Ersetzt die Flags eines Tages."""
+    """Replaces the flags of a day."""
     data = json_body()
     date = read_date(data)
     flag_ids = read_flag_ids(data)
@@ -61,7 +61,7 @@ def delete_diary(user):
 @api.route('add_all', methods=['POST'])
 @login_required
 def add_all(user):
-    """Legt alle fehlenden Tage vom letzten Eintrag bis heute an."""
+    """Creates all missing days from the last entry until today."""
     last, error = sql.universel_db_query("SELECT max(date) AS last FROM diary WHERE user_id = %s", False, (user.id,))
     if error:
         return err()

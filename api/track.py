@@ -54,7 +54,7 @@ def track_night(user):
     date = read_date(data)
     values = parse_fields(data, NIGHT_FIELDS)
 
-    # Aufwachen ist an date, ins Bett davor: gleicher Tag wenn vor dem Aufwachen, sonst Vortag
+    # waking up is on date, going to bed is before: the same day if earlier than waking up, otherwise the day before
     if values["waketime"] is not None:
         values["waketime"] = datetime.combine(date, values["waketime"])
     if values["bedtime"] is not None:
@@ -114,12 +114,12 @@ def track_analysis(user):
     if err_n or err_d or err_f or err_y:
         return err()
 
-    # Flag-Namen enthalten kein Komma
+    # flag names contain no comma
     for row in foods + diary:
         row["flags"] = row["flags"].split(",") if row["flags"] else []
     rows, features = analysis.build_rows(nights, days, foods, diary)
     return ok({
-        # als Liste, jsonify sortiert sonst die Schlüssel
+        # as a list, jsonify would sort the keys otherwise
         "outcomes": list(analysis.OUTCOMES.items()),
         "features": list(features.items()),
         "correlations": analysis.correlations(rows, features, analysis.OUTCOMES),

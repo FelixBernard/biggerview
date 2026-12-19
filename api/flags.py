@@ -2,7 +2,7 @@ import sql.sql as sql
 from api import api
 from api.helpers import ok, err, login_required, json_body, read_int, read_ids, BadInput
 
-# Tabelle, die die Flags eines Bereichs mit den Einträgen verbindet
+# table that links the flags of a scope to the entries
 LINK_TABLES = {"day": "diary_flag", "food": "food_flag"}
 MAX_NAME = 40
 
@@ -22,7 +22,7 @@ def read_flag_ids(data:dict) -> list:
     return read_ids(data, "flag_ids")
 
 def check_flags(user_id:int, scope:str, flag_ids:list):
-    """Alle Flags müssen dem Nutzer gehören und zum Bereich passen."""
+    """All flags must belong to the user and match the scope."""
     if not flag_ids:
         return
     rows, error = sql.universel_db_query(f"SELECT COUNT(*) AS n FROM flag WHERE user_id = %s AND scope = %s AND id IN ({', '.join(['%s'] * len(flag_ids))})",
@@ -33,7 +33,7 @@ def check_flags(user_id:int, scope:str, flag_ids:list):
         raise BadInput("Unbekanntes Flag")
 
 def replace_links(table:str, key:dict, flag_ids:list) -> list:
-    """Queries für sql.run_queries, die die Flags eines Eintrags durch flag_ids ersetzen. key: Spalten, die den Eintrag bestimmen."""
+    """Queries for sql.run_queries that replace the flags of an entry with flag_ids. key: the columns that identify the entry."""
     where = " AND ".join(f"{column} = %s" for column in key)
     columns = ", ".join([*key, "flag_id"])
     placeholders = ", ".join(["%s"] * (len(key) + 1))
@@ -64,7 +64,7 @@ def flags_list(user):
 @api.route("flags/create", methods=['POST'])
 @login_required
 def flags_create(user):
-    """Gibt es den Namen schon, kommt das bestehende Flag zurück."""
+    """If the name exists already, the existing flag is returned."""
     data = json_body()
     flag = sql.get_or_create_flag(user.id, read_scope(data), read_name(data))
     if flag is None:

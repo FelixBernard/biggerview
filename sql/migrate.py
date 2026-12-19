@@ -1,4 +1,4 @@
-"""Einmalige Umstellungen an bestehenden Datenbanken. Jede Funktion prüft selbst, ob sie noch nötig ist."""
+"""One-off changes to existing databases. Every function checks by itself whether it is still needed."""
 from sql.db import init_query, run_queries, universel_db_query
 from sql.sql import get_or_create_flag
 
@@ -12,7 +12,7 @@ def has_table(table:str) -> bool:
 
 def has_primary_key(table:str) -> bool:
     rows, err = universel_db_query("SELECT COUNT(*) AS n FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = %s AND constraint_type = 'PRIMARY KEY'", False, (table,))
-    return bool(err) or rows[0]["n"] > 0   # bei einem Fehler lieber nichts anfassen
+    return bool(err) or rows[0]["n"] > 0   # on an error rather touch nothing
 
 
 def split_names(text) -> list:
@@ -20,27 +20,27 @@ def split_names(text) -> list:
 
 
 def text_to_flags(table:str, column:str, scope:str, select:str, link_query:str, link_values):
-    """Verteilt kommagetrennte Texte aus table.column auf Flags. Die Spalte wird erst gelöscht,
-    wenn alle Einträge übernommen sind; bei einem Fehler bleibt sie stehen und der nächste Start versucht es erneut."""
+    """Turns the comma separated texts in table.column into flags. The column is only dropped once
+    all entries are moved; after an error it stays and the next start tries again."""
     if not has_column(table, column):
         return
     rows, err = universel_db_query(select, False)
     if err:
-        print(f"Migration {table}.{column}: konnte nicht gelesen werden")
+        print(f"Migration {table}.{column}: could not be read")
         return
     for row in rows:
         for name in split_names(row[column]):
             flag = get_or_create_flag(row["user_id"], scope, name)
             if flag is None or init_query(link_query, link_values(row, flag["id"])):
-                print(f"Migration {table}.{column}: Fehler bei {row}, Spalte bleibt")
+                print(f"Migration {table}.{column}: error at {row}, the column stays")
                 return
     init_query(f"ALTER TABLE {table} DROP COLUMN {column}")
-    print(f"Migration {table}.{column} -> Flags fertig")
+    print(f"Migration {table}.{column} -> flags done")
 
 
 def diary_primary_key():
-    """Die erste Version hat diary ohne Primary Key angelegt, dadurch konnte es einen Tag mehrfach geben.
-    Doppelte Tage werden zu einem zusammengeführt, verschiedene Texte bleiben mit " / " getrennt erhalten."""
+    """The first version created diary without a primary key, so a day could exist more than once.
+    Duplicate days are merged into one, different texts are kept, separated by " / "."""
     if has_primary_key("diary"):
         return
     rows, err = universel_db_query("""
@@ -48,7 +48,7 @@ def diary_primary_key():
         JOIN (SELECT user_id, date FROM diary GROUP BY user_id, date HAVING COUNT(*) > 1) AS twice ON twice.user_id = d.user_id AND twice.date = d.date
     """, False)
     if err:
-        print("Migration diary Primary Key: konnte nicht gelesen werden")
+        print("Migration diary primary key: could not be read")
         return
     texts = {}
     for row in rows:
@@ -56,15 +56,15 @@ def diary_primary_key():
     for (user_id, date), values in texts.items():
         values = [text for text in dict.fromkeys(values) if text]
         if len(values) > 1:
-            values = [text for text in values if text != "Heute"]   # Standardtext von "Heute hinzufügen"
+            values = [text for text in values if text != "Heute"]   # default text of "Heute hinzufügen"
         if run_queries([
             ("DELETE FROM diary WHERE user_id = %s AND date = %s", (user_id, date)),
             ("INSERT INTO diary (user_id, date, diarytext) VALUES (%s, %s, %s)", (user_id, date, " / ".join(values) or None)),
         ]):
-            print(f"Migration diary Primary Key: Fehler bei {date}, Tabelle bleibt ohne Key")
+            print(f"Migration diary primary key: error at {date}, the table stays without a key")
             return
     err = init_query("ALTER TABLE diary ADD PRIMARY KEY (user_id, date)")
-    print(f"Migration diary Primary Key: {err}" if err else f"Migration diary Primary Key fertig, {len(texts)} doppelte Tage zusammengeführt")
+    print(f"Migration diary primary key: {err}" if err else f"Migration diary primary key done, {len(texts)} duplicate days merged")
 
 
 def migrate():
@@ -72,13 +72,13 @@ def migrate():
         "INSERT IGNORE INTO food_flag (food_id, flag_id) VALUES (%s, %s)", lambda row, flag_id: (row["id"], flag_id))
     text_to_flags("diary", "flags", "day", "SELECT user_id, date, flags FROM diary WHERE flags IS NOT NULL AND flags != ''",
         "INSERT IGNORE INTO diary_flag (user_id, date, flag_id) VALUES (%s, %s, %s)", lambda row, flag_id: (row["user_id"], row["date"], flag_id))
-    # sleepid und eatid wurden immer mit 1 gefüllt und nirgends gelesen
+    # sleepid and eatid were always 1 and never read
     for column in ["sleepid", "eatid"]:
         if has_column("diary", column):
             init_query(f"ALTER TABLE diary DROP COLUMN {column}")
-    # erst nach dem Umwandeln der Flags, beim Zusammenführen bleibt nur der Text
+    # only after the flags are converted, merging keeps only the text
     diary_primary_key()
-    # skills (user_id, skilltext, score) wurde nie benutzt, an ihre Stelle treten skill und skill_log
+    # skills (user_id, skilltext, score) was never used, skill and skill_log replace it
     if has_table("skills"):
         rows, err = universel_db_query("SELECT COUNT(*) AS n FROM skills", False)
         if not err and rows[0]["n"] == 0:

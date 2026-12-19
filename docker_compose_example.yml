@@ -32,7 +32,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    # eigener Name, MariaDB kann das Volume von MySQL 8 nicht lesen
+    # own name, MariaDB cannot read the MySQL 8 volume
     volumes:
       - mariadb_data:/var/lib/mysql
     restart: unless-stopped

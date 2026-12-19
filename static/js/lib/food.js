@@ -1,4 +1,4 @@
-// Mahlzeiten: Eingabe (templates/main/parts/food_entry.html) und Tabelle, genutzt auf Today und Eat.
+// Meals: entry form (templates/main/parts/food_entry.html) and table, used on Today and Eat.
 
 const SIZES = {1: 'klein', 2: 'normal', 3: 'groß'};
 let food_suggestions = [];
@@ -15,7 +15,7 @@ function load_food_suggestions() {
     });
 }
 
-// get_date() liefert das Datum der neuen Mahlzeit, on_added() kommt nach dem Speichern
+// get_date() returns the date of the new meal, on_added() runs after saving
 function setup_food_entry(form, get_date, on_added) {
     const food = form.elements.food;
     const time = form.elements.time;
@@ -25,7 +25,7 @@ function setup_food_entry(form, get_date, on_added) {
     const submit = form.querySelector('[type="submit"]');
     let size = null;
     let flag_ids = [];
-    let from_suggestion = false;   // Menge und Flags kommen vom letzten Mal, nicht vom Nutzer
+    let from_suggestion = false;   // size and flags come from the last time, not from the user
 
     const show = () => {
         size_buttons.forEach(button => button.classList.toggle('active', Number(button.value) === size));
@@ -40,7 +40,7 @@ function setup_food_entry(form, get_date, on_added) {
         show();
     };
 
-    // zweiter Klick auf die gewählte Menge nimmt sie zurück
+    // a second click on the chosen size takes it back
     size_buttons.forEach(button => button.onclick = () => {
         size = size === Number(button.value) ? null : Number(button.value);
         from_suggestion = false;
@@ -81,8 +81,8 @@ function setup_food_entry(form, get_date, on_added) {
     reset();
 }
 
-// Im Stift-Modus (options.editing) werden Datum, Uhrzeit, Gericht und Menge zu Eingabefeldern, gespeichert wird beim Verlassen.
-// options: {editing, group_by_day, on_change}; on_change() kommt, wenn sich die Liste ändert
+// In pencil mode (options.editing) date, time, dish and size become inputs, saved when leaving the field.
+// options: {editing, group_by_day, on_change}; on_change() runs when the list changes
 function show_food_table(table, list, options) {
     const columns = {...(options.editing ? {"date": "Datum"} : {}), "time": "Uhrzeit", "food": "Was", "size": "Menge", "flag_ids": "Flags"};
     table.classList.toggle('editing', options.editing);
@@ -140,7 +140,7 @@ function food_menu(item, options) {
     return items;
 }
 
-// Zeile über den Mahlzeiten eines Tages: Datum, Anzahl, letzte Uhrzeit
+// row above the meals of a day: date, count, last time
 function day_header(first_row, list, index, colspan) {
     const meals = list.filter(item => item.date === list[index].date);
     const header = first_row.parentElement.insertRow(first_row.sectionRowIndex);

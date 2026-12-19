@@ -1,7 +1,7 @@
-"""Pearson-Korrelation mit p-Wert und Benjamini-Hochberg-Korrektur, ohne externe Abhängigkeiten."""
+"""Pearson correlation with p-value and Benjamini-Hochberg correction, without external dependencies."""
 import math
 
-MIN_N = 3    # darunter wird keine Korrelation berechnet
+MIN_N = 3    # no correlation below this
 
 
 def pearson(xs:list, ys:list):
@@ -20,7 +20,7 @@ def pearson(xs:list, ys:list):
 
 
 def p_value(r:float, n:int) -> float:
-    """Zweiseitiger p-Wert für r über die t-Verteilung mit n - 2 Freiheitsgraden."""
+    """Two-sided p-value for r from the t-distribution with n - 2 degrees of freedom."""
     if n <= 2:
         return 1.0
     if abs(r) >= 1:
@@ -31,7 +31,7 @@ def p_value(r:float, n:int) -> float:
 
 
 def incomplete_beta(a:float, b:float, x:float) -> float:
-    """Regularisierte unvollständige Betafunktion I_x(a, b), Kettenbruch nach Numerical Recipes."""
+    """Regularized incomplete beta function I_x(a, b), continued fraction as in Numerical Recipes."""
     if x <= 0:
         return 0.0
     if x >= 1:
@@ -57,7 +57,7 @@ def incomplete_beta(a:float, b:float, x:float) -> float:
 
 
 def correlations(rows:list, features:dict, outcomes:dict) -> list:
-    """r, n und p für jedes Paar aus Einfluss und Ergebnis, q nach Benjamini-Hochberg über alle Paare."""
+    """r, n and p for every pair of influence and outcome, q by Benjamini-Hochberg over all pairs."""
     results = []
     for outcome in outcomes:
         ys = [row.get(outcome) for row in rows]
@@ -66,7 +66,7 @@ def correlations(rows:list, features:dict, outcomes:dict) -> list:
             if r is not None:
                 results.append({"feature": feature, "outcome": outcome, "r": r, "n": n, "p": p_value(r, n)})
 
-    # Viele Tests gleichzeitig: ohne Korrektur ist jeder zwanzigste Zufallstreffer "signifikant"
+    # many tests at once: without correction one in twenty random hits is "significant"
     ranked = sorted(range(len(results)), key=lambda i: results[i]["p"])
     q_min = 1.0
     for rank in range(len(ranked), 0, -1):

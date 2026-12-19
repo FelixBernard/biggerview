@@ -11,7 +11,7 @@ def connect():
     )
 
 def init_query(query, parameters=None):
-    """Führt eine schreibende Query aus. Gibt False oder den Fehler als Text zurück."""
+    """Runs a writing query. Returns False or the error as text."""
     try:
         database = connect()
     except mysql.connector.Error as e:
@@ -31,7 +31,7 @@ def insert_query(query, parameters=None):
     return init_query(query, parameters)
 
 def run_queries(queries:list):
-    """Führt [(query, parameters), ...] in einer Transaktion aus. Gibt False oder den Fehler als Text zurück, bei einem Fehler wird nichts übernommen."""
+    """Runs [(query, parameters), ...] in one transaction. Returns False or the error as text, after an error nothing is committed."""
     try:
         database = connect()
     except mysql.connector.Error as e:
@@ -50,7 +50,7 @@ def run_queries(queries:list):
         database.close()
 
 def universel_db_query(query, with_col_names:bool=True, parameters:tuple=None):
-    """Gibt (Liste von dicts, err) zurück. with_col_names setzt eine Zeile mit den Spaltennamen an den Anfang."""
+    """Returns (list of dicts, err). with_col_names puts a row with the column names first."""
     try:
         database = connect()
     except mysql.connector.Error as e:
