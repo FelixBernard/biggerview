@@ -37,6 +37,10 @@ def sleep():
 def skills():
     return page("main/skills.html")
 
+@views.route("/skills/<int:skill_id>")
+def skill(skill_id):
+    return page("main/skill.html")
+
 @views.route("/analysis")
 def analysis():
     return page("main/analysis.html")

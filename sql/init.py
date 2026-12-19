@@ -69,6 +69,8 @@ def create_food_flag_table():
 '''
 Skills
 skill_log: ein Eintrag pro Skill und Tag, points 1 bis 3 (etwas, normal, viel)
+skill_link: skill_id zählt für parent_id mit, nur eine Ebene: ein parent zählt selbst für keinen anderen
+skill_note: Notizen zu einem Skill
 '''
 
 def create_skill_table():
@@ -76,6 +78,12 @@ def create_skill_table():
 
 def create_skill_log_table():
     init_query("CREATE TABLE IF NOT EXISTS skill_log (skill_id int, date DATE, points int, note text, PRIMARY KEY (skill_id, date))")
+
+def create_skill_link_table():
+    init_query("CREATE TABLE IF NOT EXISTS skill_link (skill_id int, parent_id int, PRIMARY KEY (skill_id, parent_id))")
+
+def create_skill_note_table():
+    init_query("CREATE TABLE IF NOT EXISTS skill_note (id int not null Auto_increment, skill_id int, date DATE, text text, PRIMARY KEY (id))")
 
 '''
 System
@@ -112,6 +120,8 @@ def create_all():
     create_food_flag_table()
     create_skill_table()
     create_skill_log_table()
+    create_skill_link_table()
+    create_skill_note_table()
 
     create_blocked_ip_table()
     create_log_table()
