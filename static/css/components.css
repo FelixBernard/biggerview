@@ -251,6 +251,46 @@ tr:hover .row-handle button, .row-handle button:focus-visible {
     background-color: var(--border);
 }
 
+/* Info buttons */
+
+.info {
+    display: inline-flex;
+    margin-left: 0.35rem;
+    padding: 0.15rem;
+    vertical-align: middle;
+    background: none;
+    border: none;
+    border-radius: 999px;
+    color: var(--muted);
+    cursor: help;
+}
+
+.info:hover, .info.active, .info:focus-visible {
+    color: var(--foreground);
+}
+
+.info:focus-visible {
+    outline: 2px solid var(--primary);
+}
+
+.info-popup {
+    position: absolute;
+    z-index: 2100;
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 16px));
+    padding: 0.6rem 0.75rem;
+    background-color: var(--popover);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+    backdrop-filter: var(--glass-blur);
+    color: var(--foreground);
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
 /* Login */
 
 .login-card {

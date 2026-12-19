@@ -12,7 +12,8 @@ const ICONS = {
     plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
     back: '<path d="m15 18-6-6 6-6"/>',
     archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
-    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
 };
 
 function icon(name, size = 16) {
@@ -157,3 +158,66 @@ function close_menu_unless_typing() {
 }
 window.addEventListener('scroll', close_menu_unless_typing);
 window.addEventListener('resize', close_menu_unless_typing);
+
+// info buttons (templates/main/parts/info.html): the text shows on hover and keyboard focus, a click or tap keeps it open
+const info_popup = Object.assign(document.createElement('div'), {className: 'info-popup', id: 'info-popup'});
+info_popup.setAttribute('role', 'tooltip');
+let info_button = null;
+let info_pinned = false;
+
+function show_info(button, pinned = false) {
+    hide_info();
+    info_button = button;
+    info_pinned = pinned;
+    info_popup.textContent = button.dataset.info;
+    document.body.appendChild(info_popup);
+    const rect = button.getBoundingClientRect();
+    const x = Math.min(rect.left, window.innerWidth - info_popup.offsetWidth - 8);
+    const above = rect.bottom + 6 + info_popup.offsetHeight > window.innerHeight - 8 && rect.top > info_popup.offsetHeight + 14;
+    info_popup.style.left = `${Math.max(8, x) + window.scrollX}px`;
+    info_popup.style.top = `${(above ? rect.top - 6 - info_popup.offsetHeight : rect.bottom + 6) + window.scrollY}px`;
+    button.classList.add('active');
+    button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-describedby', 'info-popup');
+}
+
+function hide_info() {
+    if (!info_button) return;
+    info_button.classList.remove('active');
+    info_button.setAttribute('aria-expanded', 'false');
+    info_button.removeAttribute('aria-describedby');
+    info_popup.remove();
+    info_button = null;
+}
+
+function setup_info(button) {
+    button.innerHTML = icon('info', 15);
+    button.setAttribute('aria-expanded', 'false');
+}
+
+document.querySelectorAll('.info').forEach(setup_info);
+document.addEventListener('pointerover', (event) => {
+    const button = event.target.closest?.('.info');
+    if (button && event.pointerType === 'mouse' && !info_pinned) show_info(button);
+});
+document.addEventListener('pointerout', (event) => {
+    if (event.pointerType === 'mouse' && !info_pinned && info_button && !info_button.contains(event.relatedTarget)) hide_info();
+});
+document.addEventListener('focusin', (event) => {
+    if (event.target.matches('.info:focus-visible') && !info_pinned) show_info(event.target);
+});
+document.addEventListener('focusout', (event) => {
+    if (event.target === info_button && !info_pinned) hide_info();
+});
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('.info');
+    if (button) {
+        button === info_button && info_pinned ? hide_info() : show_info(button, true);
+    } else if (info_button && !info_popup.contains(event.target)) {
+        hide_info();
+    }
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hide_info();
+});
+window.addEventListener('resize', hide_info);
