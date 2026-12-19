@@ -1,7 +1,8 @@
-from flask import request, jsonify
+from flask import request, jsonify, make_response
 import sql.sql as sql
 from datetime import datetime, timezone, timedelta
 from scripts.func import hash_in, create_post_response, generate_confirmation_code
+from scripts.user_setup import set_up_user
 from user.user import Admin, Member
 from config import Config
 from api import api
@@ -9,7 +10,9 @@ from api import api
 @api.route("login", methods = ['POST'])
 def api_login():
     if request.method == 'POST':
-        if request.cookies.get('isauth') == 'true':
+        # nur eine gültige Session zählt, isauth allein bleibt auch nach abgelaufener Session oder neuer DB stehen
+        user, _ = set_up_user(request, make_response(""))
+        if user.rank != 'client':
             return jsonify(create_post_response('error', 'already logged in', '/')), 400
         
         code = generate_confirmation_code(10)
@@ -44,7 +47,7 @@ def api_login():
                 temp_cookie = temp_admin.create_admin_session()
                 temp_admin.key = sql.get_admin_key(id)
                 # temp_admin.send_warning_email()
-                sql.init_query("Update adminveri SET active = 1 where id = %s and veri = %s", (id, temp_cookie))
+                sql.init_query("Update adminveri SET active = 1 where id = %s and veri = %s", (id, temp_admin.key))
                 resp = jsonify(create_post_response('ok', 'erfolgreicher login', '/', temp_cookie))
                 resp.set_cookie('bv_user', temp_cookie, samesite='Strict', expires=datetime.now() + timedelta(days=90), httponly=True)
                 resp.set_cookie(Config.ADMIN_KEY, temp_admin.key, samesite='Strict', expires=datetime.now() + timedelta(days=90), httponly=True)
