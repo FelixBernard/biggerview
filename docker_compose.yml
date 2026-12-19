@@ -6,26 +6,28 @@ services:
     build: .
     ports:
       - "3298:8099"
+    # Passwörter aus .env neben dieser Datei, ohne .env gelten die Standardwerte
     environment:
       DB_HOST: db
       DB_USER: flaskuser
-      DB_PASSWORD: deinpasswort
+      DB_PASSWORD: ${DB_PASSWORD:-deinpasswort}
       DB_NAME: biggerview
       PYTHONUNBUFFERED: "1"
     depends_on:
       db:
         condition: service_healthy
-    # restart: unless-stopped
+    restart: unless-stopped
 
   db:
     image: mysql:8.0
+    # nur vom Rechner selbst erreichbar, nicht von außen
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: rootpasswort
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpasswort}
       MYSQL_DATABASE: biggerview
       MYSQL_USER: flaskuser
-      MYSQL_PASSWORD: deinpasswort
+      MYSQL_PASSWORD: ${DB_PASSWORD:-deinpasswort}
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
