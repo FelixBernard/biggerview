@@ -1,71 +1,85 @@
-from flask import request, jsonify
+from flask import request
 import sql.sql as sql
-from datetime import datetime, timezone, timedelta
-from scripts.func import hash_in, create_post_response, generate_confirmation_code
-from user.user import Admin, Member
-from config import Config
+from scripts import auth, totp
 from api import api
+from api.helpers import ok, err, json_body
 
-@api.route("login", methods = ['POST'])
+TOO_MANY = "Zu viele Fehlversuche, versuch es in 15 Minuten noch mal"
+
+def logged_in(account):
+    token = auth.create_session(account["id"])
+    if token is None:
+        return err("Login fehlgeschlagen", 500)
+    sql.insert_query("UPDATE account SET last_login = %s WHERE id = %s", (auth.now(), account["id"]))
+    auth.log_event("login", account["email"], account["id"])
+    response, status = ok({"url": "/"})
+    auth.set_cookie(response, token)
+    return response, status
+
+@api.route("login", methods=['POST'])
 def api_login():
-    if request.method == 'POST':
-        if request.cookies.get('isauth') == 'true':
-            return jsonify(create_post_response('error', 'already logged in', '/')), 400
-        
-        code = generate_confirmation_code(10)
-        # if not current_app.config['LOGIN_OPEN']:
-        #     return jsonify(create_post_response('error', 'login geschlossen', '/')), 503
+    data = json_body()
+    email = str(data.get("email") or "").strip().lower()[:254]
+    password = str(data.get("password") or "")[:1024]
+    if not email or not password:
+        return err("E-Mail und Passwort eingeben", 400)
+    if auth.too_many_failures(email):
+        return err(TOO_MANY, 429)
+    account = sql.get_account_by_email(email)
+    if not auth.check_password(account["password"] if account else auth.DUMMY_HASH, password) or account is None:
+        auth.log_event("failed", email, account and account["id"])
+        return err("E-Mail oder Passwort falsch", 400)
+    auth.delete_session(request.cookies.get(auth.COOKIE))
+    if auth.needs_rehash(account["password"]):
+        sql.insert_query("UPDATE account SET password = %s WHERE id = %s", (auth.hash_password(password), account["id"]))
+    if account["role"] != "admin":
+        return logged_in(account)
 
-        # extract data from json form
-        try:
-            data = request.get_json()
-            current_email = data['e-mail']
-            current_password = data['password']
-        except:
-            sql.insert_log(time=datetime.now(timezone.utc), kind="WARN", status="login failed", mas="could not extract data from json in api_login; code:" + code)
-            return jsonify(create_post_response('error', 'login failed ' + code, '/login')), 400
+    # admins also need the code from their authenticator app
+    token = auth.create_session(account["id"], pending=True)
+    if token is None:
+        return err("Login fehlgeschlagen", 500)
+    if account["totp_step"] is not None:
+        response, status = ok({"step": "totp"})
+    else:
+        secret = account["totp_secret"] or totp.new_secret()
+        if account["totp_secret"] is None:
+            sql.insert_query("UPDATE account SET totp_secret = %s WHERE id = %s", (secret, account["id"]))
+        uri = totp.uri(secret, account["email"])
+        response, status = ok({"step": "totp_setup", "secret": secret, "uri": uri, "qr": totp.qr_svg(uri)})
+    auth.set_cookie(response, token, pending=True)
+    return response, status
 
-        # look up the email without provoking an error
-        found_email, found_password_hash, found_err = sql.search_for_user_email(current_email)
+@api.route("login/totp", methods=['POST'])
+def api_login_totp():
+    token = request.cookies.get(auth.COOKIE)
+    session = auth.find_session(token, pending=True)
+    if session is None:
+        return err("Die Anmeldung ist abgelaufen, geh zurück und gib dein Passwort noch mal ein", 401)
+    account = sql.get_account(session["account_id"])
+    if account is None or account["totp_secret"] is None:
+        return err("Login fehlgeschlagen", 500)
+    if auth.too_many_failures(account["email"]):
+        auth.delete_session(token)
+        return err(TOO_MANY, 429)
+    step = totp.verify(account["totp_secret"], str(json_body().get("code") or ""), account["totp_step"])
+    if step is None:
+        auth.log_event("totp_failed", account["email"], account["id"])
+        return err("Der Code stimmt nicht", 400)
+    # the step is stored, so the same code cannot log in a second time
+    sql.insert_query("UPDATE account SET totp_step = %s WHERE id = %s", (step, account["id"]))
+    if account["totp_step"] is None:
+        auth.log_event("totp_setup", account["email"], account["id"])
+    auth.delete_session(token)
+    return logged_in(account)
 
-        # email not found
-        if found_err:
-            sql.insert_log(time=datetime.now(timezone.utc), kind="WARN", status="login failed", mas="email not found in db in api_login; code:" + code)
-            return jsonify(create_post_response('error', 'login failed ' + code, '/login')), 400
-
-        id, a_err = sql.get_id('admin', found_email)
-        if not a_err:
-            # sql.insert_log(time=datetime.now(timezone.utc), kind="WARN", status="login failed", mas="admin key error in api_login with admin-error " + str(a_err) + "; code:" + code)
-            # return jsonify(create_post_response('error', 'id error on admin ' + code, '/login')), 400
-            if hash_in(current_password + Config.SALT) == found_password_hash:
-                # send flag mail
-                temp_admin = Admin(id=id, email=found_email)
-                temp_admin.ip_adress = request.access_route[0]
-                temp_cookie = temp_admin.create_admin_session()
-                temp_admin.key = sql.get_admin_key(id)
-                # temp_admin.send_warning_email()
-                sql.init_query("Update adminveri SET active = 1 where id = %s and veri = %s", (id, temp_cookie))
-                resp = jsonify(create_post_response('ok', 'erfolgreicher login', '/', temp_cookie))
-                resp.set_cookie('bv_user', temp_cookie, samesite='Strict', expires=datetime.now() + timedelta(days=90), httponly=True)
-                resp.set_cookie(Config.ADMIN_KEY, temp_admin.key, samesite='Strict', expires=datetime.now() + timedelta(days=90), httponly=True)
-                resp.set_cookie('isauth', 'true', samesite='Strict', expires=datetime.now() + timedelta(days=90), httponly=True)
-                return resp, 200
-            else:
-                # sql.insert_blocked_ip(request.access_route[0], datetime.now(timezone.utc))
-                sql.insert_log(time=datetime.now(timezone.utc), kind="WARN", status="login failed", mas="admin login failed in api_login hash or key or status not matching; code:" + code)
-                return jsonify(create_post_response('error', 'login failed ' + code, url='/login')), 400 
-        id, err = sql.get_id('member', found_email)
-        if err:
-            # email found but no id, should not happen
-            return jsonify(create_post_response('error', 'login failed (667)', '/login')), 400
-        if hash_in(current_password + Config.SALT) == found_password_hash:
-            temp_member = Member(id=id)
-            temp_member.ip = request.access_route[0]
-            temp_cookie = temp_member.create_session('M')
-            sql.insert_general_member_session_id_table(id, temp_cookie, request.access_route[0], datetime.now(timezone.utc))
-            resp = jsonify(create_post_response('ok', 'login successful', '/profile', temp_cookie))
-            resp.set_cookie('bv_user', temp_cookie, samesite='Strict', expires=datetime.now() + timedelta(days=90))
-            resp.set_cookie('isauth', 'true', samesite='Strict', expires=datetime.now() + timedelta(days=90), httponly=True)
-            return resp, 200
-        else:
-            return jsonify(create_post_response('error', 'login failed', '/login')), 400
+@api.route("logout", methods=['POST'])
+def api_logout():
+    token = request.cookies.get(auth.COOKIE)
+    session = auth.find_session(token)
+    if session:
+        auth.log_event("logout", session["email"], session["account_id"])
+    auth.delete_session(token)
+    response, status = ok({"url": "/login"})
+    auth.clear_cookie(response)
+    return response, status

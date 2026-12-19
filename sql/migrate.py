@@ -1,6 +1,9 @@
 """One-off changes to existing databases. Every function checks by itself whether it is still needed."""
+import hashlib
+import secrets
 from sql.db import init_query, run_queries, universel_db_query
 from sql.sql import get_or_create_flag
+from scripts import auth
 
 def has_column(table:str, column:str) -> bool:
     rows, err = universel_db_query("SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = %s AND column_name = %s", False, (table, column))
@@ -67,7 +70,83 @@ def diary_primary_key():
     print(f"Migration diary primary key: {err}" if err else f"Migration diary primary key done, {len(texts)} duplicate days merged")
 
 
+OLD_AUTH_TABLES = ["user", "member", "admin", "membersession", "adminsession", "adminveri", "client", "clientsession", "userrank"]
+
+def accounts():
+    """Older versions had user (email, sha512 password) plus member and admin with ids of their own,
+    so admin 1 and member 1 saw the same entries. Now there is one account per email. Members keep
+    their id and with it their entries, an admin keeps its id unless a member has it. The old hashes
+    are wrapped in argon2 and replaced by a plain argon2 hash on the next login. The old sessions are
+    not taken over, everyone logs in once more."""
+    if not has_table("user"):
+        return
+    rows, err = universel_db_query("SELECT COUNT(*) AS n FROM account", False)
+    if err:
+        return
+    if rows[0]["n"] == 0:
+        users, err_user = universel_db_query("SELECT email, password FROM user", False)
+        members, err_member = universel_db_query("SELECT id, email FROM member ORDER BY id", False) if has_table("member") else ([], False)
+        admins, err_admin = universel_db_query("SELECT id, email FROM admin ORDER BY id", False) if has_table("admin") else ([], False)
+        if err_user or err_member or err_admin:
+            print("Migration accounts: the old tables could not be read")
+            return
+        passwords = {row["email"].lower(): row["password"] for row in users}
+        accounts = {}   # id -> [email, old hash, role], None as id: the next free one
+        by_email = {}
+        moved = []
+        for row in members:
+            email = (row["email"] or "").lower()
+            if email in passwords and email not in by_email:
+                accounts[row["id"]] = [email, passwords[email], "member"]
+                by_email[email] = row["id"]
+        for row in admins:
+            email = (row["email"] or "").lower()
+            if email not in passwords:
+                continue
+            if email in by_email:
+                accounts[by_email[email]][2] = "admin"
+            elif row["id"] in accounts:
+                moved.append((email, row["id"]))
+                by_email[email] = None
+            else:
+                accounts[row["id"]] = [email, passwords[email], "admin"]
+                by_email[email] = row["id"]
+        new = [(None, email, passwords[email], "admin") for email, _ in moved]
+
+        salt, _ = universel_db_query("SELECT salt FROM bvsystem", False) if has_table("bvsystem") else ([], False)
+        default_hash = salt and hashlib.sha512(("admin" + salt[0]["salt"]).encode()).hexdigest()
+        queries = []
+        for id, email, old_hash, role in [(id, *values) for id, values in accounts.items()] + new:
+            if old_hash == default_hash:
+                # admin@admin.com / admin of the first start, with it anyone could set up the code for the admin
+                password = secrets.token_urlsafe(12)
+                print(f"Migration accounts: {email} still had the password admin, the new one is {password}")
+                password_hash = auth.hash_password(password)
+            else:
+                password_hash = auth.LEGACY + auth.hasher.hash(old_hash)
+            queries.append(("INSERT INTO account (id, email, password, role, created) VALUES (%s, %s, %s, %s, %s)", (id, email, password_hash, role, auth.now())))
+        err = run_queries(queries)
+        if err:
+            print(f"Migration accounts: {err}, the old tables stay")
+            return
+        for email, old_id in moved:
+            print(f"Migration accounts: admin {email} had the id {old_id} of a member and gets a new one, the entries with id {old_id} stay with the member")
+        print(f"Migration accounts done, {len(queries)} accounts")
+    for table in OLD_AUTH_TABLES:
+        if has_table(table):
+            init_query(f"DROP TABLE {table}")
+    for column in ["adminkey", "adminprefix"]:
+        if has_column("bvsystem", column):
+            init_query(f"ALTER TABLE bvsystem DROP COLUMN {column}")
+    # blockedip was never written
+    if has_table("blockedip"):
+        rows, err = universel_db_query("SELECT COUNT(*) AS n FROM blockedip", False)
+        if not err and rows[0]["n"] == 0:
+            init_query("DROP TABLE blockedip")
+
+
 def migrate():
+    accounts()
     text_to_flags("food", "tags", "food", "SELECT id, user_id, tags FROM food WHERE tags IS NOT NULL AND tags != ''",
         "INSERT IGNORE INTO food_flag (food_id, flag_id) VALUES (%s, %s)", lambda row, flag_id: (row["id"], flag_id))
     text_to_flags("diary", "flags", "day", "SELECT user_id, date, flags FROM diary WHERE flags IS NOT NULL AND flags != ''",

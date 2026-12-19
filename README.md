@@ -36,10 +36,10 @@ DB_ROOT_PASSWORD=...
 
 ```
 docker compose -f docker_compose.yml up -d --build
-docker compose -f docker_compose.yml exec web python3 system_setup.py set_password
+docker compose -f docker_compose.yml logs web | grep "Admin created"
 ```
 
-The second command asks for an email and a new password. Run it for `admin@admin.com` right after the first start, otherwise anyone can log in with `admin`.
+The first start creates the admin `admin@admin.com` with a random password and prints it to the log. On the first login the admin sets up an authenticator app (Google Authenticator, Aegis, Passwords on the iPhone, ...), after that every admin login asks for its code. Change the password on `/profile`.
 
 The app listens on port 3298, MariaDB only on 127.0.0.1:3307. For HTTPS put a reverse proxy (Caddy, nginx) in front of port 3298.
 
@@ -86,7 +86,17 @@ With Docker take `docker_compose_example_without_db.yml` and set `DB_HOST`, `DB_
 4. run `python system_setup.py create_db` once if the database does not exist yet
 5. run `python main.py`
 
-On first start the tables are created and an admin `admin@admin.com` / `admin` is set up.
+On first start the tables are created and the admin `admin@admin.com` is set up, its password is printed once.
+
+## Accounts
+
+There are members and admins. Admins log in with a code from an authenticator app as well. With Docker put `docker compose -f docker_compose.yml exec web` in front of these:
+
+```
+python3 system_setup.py set_password    # new password, logs out all devices of the account
+python3 system_setup.py reset_2fa       # lost phone: the admin sets up the app again on the next login
+python3 system.py                       # then "new member" or "new admin"
+```
 
 # Technical Deepdive
 
@@ -97,12 +107,15 @@ api/                JSON endpoints under /api, one module per area
   helpers.py        login decorator, input checks, responses
 analysis/           rows.py builds the table per night, stats.py does the math
 sql/                db.py connection, init.py tables, migrate.py changes to old databases, sql.py users, logs, flags
-scripts/, user/     login, sessions, helpers
+scripts/auth.py     passwords, sessions, limit on failed logins
+scripts/totp.py     codes from authenticator apps (RFC 6238)
 static/js/lib/      used by several pages (post, menus, flags, meals, skills)
 static/js/pages/    one script per page
 static/css/         base.css, components.css, pages/ for single pages
 templates/main/parts/  pieces used by several pages
 ```
+
+Passwords are stored with argon2id. The cookie `bv_session` holds a random token, `account_session` only its sha256; a session runs out 90 days after its last use. `account.id` is the `user_id` of all entries. After 10 failed logins for an email or 30 for an IP within 15 minutes, further logins are refused until the 15 minutes are over (`auth_log`).
 
 `night.date` is the day you woke up. Whatever influences the sleep is stored on the day before.
 

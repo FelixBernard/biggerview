@@ -1,9 +1,9 @@
 from functools import wraps
 from datetime import datetime, timedelta
-from flask import request, jsonify, make_response, abort
+from flask import request, jsonify, abort
 import sql.sql as sql
+from scripts.auth import current_user
 from scripts.func import create_post_response
-from scripts.user_setup import set_up_user
 
 
 class BadInput(Exception):
@@ -21,8 +21,8 @@ def login_required(route):
     """Passes the logged-in user as the first argument, otherwise 401."""
     @wraps(route)
     def wrapper(*args, **kwargs):
-        user, response = set_up_user(request, make_response(""))
-        if user.rank == 'client':
+        user = current_user()
+        if user is None:
             abort(401)
         return route(user, *args, **kwargs)
     return wrapper
@@ -30,8 +30,8 @@ def login_required(route):
 def admin_required(route):
     @wraps(route)
     def wrapper(*args, **kwargs):
-        user, response = set_up_user(request, make_response(""))
-        if user.rank != 'admin':
+        user = current_user()
+        if user is None or user.role != 'admin':
             abort(404)
         return route(*args, **kwargs)
     return wrapper

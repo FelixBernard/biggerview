@@ -309,6 +309,45 @@ tr:hover .row-handle button, .row-handle button:focus-visible {
     justify-content: center;
 }
 
+.login-card form[hidden], .totp-setup[hidden] {
+    display: none;
+}
+
+.totp-setup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.totp-setup p {
+    margin: 0;
+}
+
+.totp-setup a {
+    color: var(--foreground);
+}
+
+.qr svg {
+    display: block;
+    width: 12rem;
+    height: auto;
+    border-radius: calc(var(--radius) - 0.2rem);
+}
+
+.secret {
+    padding: 0.4rem 0.6rem;
+    background-color: var(--input);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 0.2rem);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    user-select: all;
+}
+
 /* Stats */
 
 .stats {

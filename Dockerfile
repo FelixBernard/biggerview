@@ -9,4 +9,7 @@ COPY . .
 
 EXPOSE 8099
 
+# print() reaches docker logs right away, the first start prints the admin password
+ENV PYTHONUNBUFFERED=1
+
 CMD ["python3", "main.py"]

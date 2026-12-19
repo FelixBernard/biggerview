@@ -1,8 +1,39 @@
-{% extends "main/overlay.html" %} {% block content %}
+{% extends "main/overlay.html" %}
+{% block head %}
+    <script src="{{ url_for('static', filename='js/pages/profile.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Profil</h1>
+        <p id="account-info">{{ user.email }}</p>
+    </div>
+    <button class="button outline" id="logout">Abmelden</button>
+</div>
 
-<section class="card" style="margin-top: 1rem;">
-    <h1 class="card-title">About Me</h1>
-    <p class="card-description">My Name is Felix. I am studying Computer Science at Technische Universität Darmstadt in Germany. On this website, you can find information about me, my skills, and the projects I am currently working on.</p>
+<section class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Passwort ändern</h2>
+            <p class="card-description">Danach sind alle anderen Geräte abgemeldet.</p>
+        </div>
+    </div>
+    <form id="password-form" class="track-form">
+        <label>Aktuelles Passwort <input type="password" name="current" class="track-input" autocomplete="current-password" required></label>
+        <label>Neues Passwort <input type="password" name="new" class="track-input" autocomplete="new-password" minlength="8" required></label>
+        <label>Noch mal <input type="password" name="again" class="track-input" autocomplete="new-password" minlength="8" required></label>
+        <span class="form-message"></span>
+    </form>
+    <button class="button" type="submit" form="password-form">Passwort ändern</button>
 </section>
 
+<section class="card" style="margin-top: 1rem;">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Angemeldete Geräte</h2>
+            <p class="card-description">Eine Anmeldung gilt 90 Tage ab der letzten Nutzung. Ein Gerät, das du nicht kennst, meldest du hier ab und änderst dann dein Passwort.</p>
+        </div>
+    </div>
+    <div class="table-wrapper"><table id="sessions"></table></div>
+</section>
 {% endblock %}
