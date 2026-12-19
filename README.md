@@ -20,6 +20,45 @@ docker compose -f ./docker_compose_example.yml up
 
 The app runs on port 8099 in the container (3298 on the host in the compose files).
 
+## On a server
+
+```
+git clone https://github.com/FelixBernard/biggerview.git
+cd biggerview
+```
+
+Put your own passwords into a `.env` next to `docker_compose.yml` before the first start. MySQL only reads them when it creates the database, later changes in `.env` do not change the database passwords.
+
+```
+DB_PASSWORD=...
+DB_ROOT_PASSWORD=...
+```
+
+```
+docker compose -f docker_compose.yml up -d --build
+docker compose -f docker_compose.yml exec web python3 system_setup.py set_password
+```
+
+The second command asks for an email and a new password. Run it for `admin@admin.com` right after the first start, otherwise anyone can log in with `admin`.
+
+The app listens on port 3298, MySQL only on 127.0.0.1:3307. For HTTPS put a reverse proxy (Caddy, nginx) in front of port 3298.
+
+### Updating
+
+```
+docker compose -f docker_compose.yml exec -T db sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" biggerview' > backup-$(date +%F).sql
+git pull
+docker compose -f docker_compose.yml up -d --build
+```
+
+The data is in the `mysql_data` volume and survives rebuilds and `docker compose down`, only `down -v` deletes it. Changes to the tables run on start (`sql/migrate.py`).
+
+Restoring a backup:
+
+```
+docker compose -f docker_compose.yml exec -T db sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" biggerview' < backup-2026-01-01.sql
+```
+
 ## Already got a MYSQL DB
 
 With docker take the docker_compose_example_without_db (!) file again, activate auth_with_password
