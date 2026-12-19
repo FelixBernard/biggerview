@@ -1,4 +1,5 @@
 {% extends "main/overlay.html" %}
+{% from "main/parts/info.html" import info %}
 {% block head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/skills.css') }}">
     <script src="{{ url_for('static', filename='js/lib/skills.js') }}" defer></script>
@@ -7,7 +8,7 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Skills</h1>
+        <h1>Skills{{ info("etwas, normal und viel geben 1, 2 oder 3 Punkte. Level 2 braucht 5 Punkte, jedes weitere Level 5 mehr als das davor: Level 3 ab 15, Level 4 ab 30.\n\nZählt für: Zählt Algorithmen für Uni, bekommt Uni die Punkte von Algorithmen dazu, ohne Grenze pro Tag. Das geht nur eine Ebene tief, einzustellen im ⋯-Menü eines Skills.\n\nOrange heißt: seit mehr als 14 Tagen kein Eintrag. In den Heatmaps ist ein Tag umso kräftiger, je mehr Punkte er hat.") }}</h1>
         <p>Was du langsam besser kannst, damit es nicht aus dem Blick gerät. Jeder Eintrag bringt 1 bis 3 Punkte, jedes Level braucht 5 mehr als das davor.</p>
     </div>
     <form class="toolbar" id="new-skill" autocomplete="off">

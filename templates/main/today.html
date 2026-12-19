@@ -1,4 +1,5 @@
 {% extends "main/overlay.html" %}
+{% from "main/parts/info.html" import info %}
 {% block head %}
     <script src="{{ url_for('static', filename='js/lib/flags.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/lib/food.js') }}" defer></script>
@@ -21,8 +22,8 @@
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 class="card-title">Nacht</h2>
-                <p class="card-description">Wie hast du geschlafen?</p>
+                <h2 class="card-title">Nacht{{ info("Eine Nacht steht beim Tag, an dem du aufgewacht bist. Die Analyse vergleicht sie mit dem Tag davor, also mit dem, was du an dem Tag gegessen und gemacht hast.\n\nNach Mitternacht ins Bett: einfach die Uhrzeit eintragen, der Tag wird automatisch erkannt.\n\nEinschlafen: Minuten vom Hinlegen bis zum Einschlafen, sie gehen von der Schlafdauer ab. Schlafqualität: wie gut die Nacht war. Erholt: wie fit du dich danach fühlst.") }}</h2>
+                <p class="card-description" id="night-description">Wie hast du geschlafen?</p>
             </div>
             <span class="card-status" id="night-status"></span>
         </div>
@@ -43,7 +44,7 @@
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 class="card-title">Tag</h2>
+                <h2 class="card-title">Tag{{ info("Was du an diesem Tag gegessen und gemacht hast, vergleicht die Analyse mit der Nacht danach.\n\nStimmung und Energie: 10 ist am besten. Stress: 10 ist am meisten.\n\nLetztes Koffein und Sport bis: die Uhrzeit, zu der es vorbei war.") }}</h2>
                 <p class="card-description">Wie ging es dir, was hast du gemacht?</p>
             </div>
             <span class="card-status" id="day-status"></span>
@@ -69,7 +70,7 @@
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 class="card-title">Essen</h2>
+                <h2 class="card-title">Essen{{ info("Menge: klein, normal oder groß, so wie es sich für dich anfühlt.\n\nFür die Nacht danach zählt die Analyse die Mahlzeiten und nimmt Uhrzeit und Menge der letzten. Flags von Mahlzeiten tauchen dort als „Gegessen: …“ auf, sobald sie dreimal vorkommen.") }}</h2>
                 <p class="card-description">Jede Mahlzeit einzeln. Bekannte Gerichte übernehmen Menge und Flags vom letzten Mal.</p>
             </div>
             <button class="button outline icon" id="food-edit" aria-label="Mahlzeiten bearbeiten" title="Uhrzeit, Datum, Gericht und Menge bearbeiten"></button>
@@ -81,7 +82,7 @@
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 class="card-title">Skills</h2>
+                <h2 class="card-title">Skills{{ info("etwas, normal und viel geben 1, 2 oder 3 Punkte. Ein zweiter Klick auf die gewählte Stufe nimmt den Eintrag zurück.") }}</h2>
                 <p class="card-description">Woran hast du gearbeitet? Verlauf und Level auf der <a href="/skills">Skills-Seite</a>.</p>
             </div>
         </div>

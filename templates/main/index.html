@@ -1,4 +1,5 @@
 {% extends "main/overlay.html" %}
+{% from "main/parts/info.html" import info %}
 {% block head %}
     <script src="{{ url_for('static', filename='js/lib/flags.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/pages/diary.js') }}" defer></script>
@@ -6,7 +7,7 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Diary</h1>
+        <h1>Diary{{ info("Ein Flag gilt für den ganzen Tag. Die Analyse vergleicht es mit der Nacht danach, „Party“ am Samstag also mit der Nacht auf Sonntag. Flags, die seltener als dreimal vorkommen, lässt sie weg.\n\n„Alle bis heute hinzufügen“ legt für jeden Tag seit dem letzten Eintrag einen leeren Eintrag an.") }}</h1>
         <p>Ein Eintrag pro Tag. Klick auf das Feld zum Bearbeiten, gespeichert wird beim Verlassen. Flags markieren besondere Tage und tauchen in der Analyse auf.</p>
     </div>
     <div class="toolbar">

@@ -17,8 +17,8 @@ function local_date(date) {
     return new Date(date - offset).toISOString().slice(0, 10);
 }
 
-function format_date(iso) {
-    return new Date(iso + 'T12:00').toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
+function format_date(iso, with_year = true) {
+    return new Date(iso + 'T12:00').toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', ...(with_year && {year: 'numeric'})});
 }
 
 // briefly outline in green or red

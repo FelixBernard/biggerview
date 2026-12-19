@@ -1,4 +1,5 @@
 {% extends "main/overlay.html" %}
+{% from "main/parts/info.html" import info %}
 {% block head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/analysis.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" defer></script>
@@ -7,7 +8,7 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Analyse</h1>
+        <h1>Analyse{{ info("Jede Nacht wird mit dem Tag davor verglichen: Stimmung, Sport, Koffein, Essen und Flags vom Vortag gegen den Schlaf. Es zählen nur Nächte, bei denen beide Werte eingetragen sind.\n\nEin Zusammenhang ist noch keine Ursache. Wer spät isst, geht vielleicht auch spät ins Bett, und das ist der eigentliche Grund.") }}</h1>
         <p>Werte vom Tag und Abend vor einer Nacht gegen deinen Schlaf. Ein Zusammenhang ist noch keine Ursache.</p>
     </div>
     <div class="toolbar">
@@ -27,7 +28,7 @@
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 class="card-title" id="ranking-title">Was hängt damit zusammen</h2>
+                <h2 class="card-title"><span id="ranking-title">Was hängt damit zusammen</span>{{ info("r liegt zwischen -1 und 1. Positiv: mehr davon geht mit einem höheren Ergebnis einher, negativ: mit einem niedrigeren. Als Faustregel ist 0.1 schwach, 0.3 mittel und ab 0.5 stark.\n\nBei Einschlafdauer und Wach geworden ist ein höheres Ergebnis schlechter.\n\nBei Uhrzeiten heißt mehr: später. Bei Flags vergleicht r die Nächte mit und ohne das Flag.") }}</h2>
                 <p class="card-description">Korrelation r von -1 bis 1, sortiert nach Stärke. Klick auf eine Zeile für das Streudiagramm.</p>
             </div>
         </div>

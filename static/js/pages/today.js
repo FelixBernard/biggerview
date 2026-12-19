@@ -60,6 +60,7 @@ function load() {
     const is_today = date_input.value === local_date(new Date());
     document.getElementById('track-title').textContent = is_today ? 'Heute' : format_date(date_input.value);
     history.replaceState(null, '', is_today ? '/today' : '/today?date=' + date_input.value);
+    document.getElementById('night-description').textContent = `Von ${format_date(add_days(date_input.value, -1), false)} auf ${format_date(date_input.value, false)}`;
     post('/api/track/get', {"date": date_input.value})
     .then(data => {
         const masg = data.body.massage;
@@ -74,10 +75,14 @@ function load() {
     show_skill_day(document.getElementById('skill-day'), date_input.value);
 }
 
-function shift_day(days) {
-    const date = new Date(date_input.value + 'T12:00');
+function add_days(iso, days) {
+    const date = new Date(iso + 'T12:00');
     date.setDate(date.getDate() + days);
-    date_input.value = local_date(date);
+    return local_date(date);
+}
+
+function shift_day(days) {
+    date_input.value = add_days(date_input.value, days);
     load();
 }
 

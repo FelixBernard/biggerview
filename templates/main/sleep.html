@@ -1,11 +1,12 @@
 {% extends "main/overlay.html" %}
+{% from "main/parts/info.html" import info %}
 {% block head %}
     <script src="{{ url_for('static', filename='js/pages/sleep.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Sleep</h1>
+        <h1>Sleep{{ info("Das Datum ist der Tag, an dem du aufgewacht bist.\n\nSchlaf ist die Zeit von „Ins Bett“ bis „Aufgewacht“ ohne die Minuten bis zum Einschlafen. Wachliegen in der Nacht ist nicht abgezogen.") }}</h1>
         <p>Alle eingetragenen Nächte. Schlaf ist die Zeit im Bett ohne Einschlafdauer.</p>
     </div>
 </div>
