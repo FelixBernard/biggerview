@@ -1,7 +1,5 @@
-// Flags markieren Diary-Tage (scope 'day') und Mahlzeiten (scope 'food').
-// color ist der Index in FLAG_COLORS, die Anzahl muss zu FLAG_COLOR_COUNT in sql/sql.py passen.
+// Flags markieren Diary-Tage (scope 'day') und Mahlzeiten (scope 'food'). color ist der Index in COLORS.
 
-const FLAG_COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
 const flags = {day: [], food: []};
 
 function load_flags(scope) {
@@ -25,7 +23,7 @@ function flags_changed() {
 
 function flag_badge(flag) {
     const badge = Object.assign(document.createElement('span'), {className: 'flag', textContent: flag.name});
-    badge.style.setProperty('--flag', FLAG_COLORS[flag.color] ?? FLAG_COLORS[0]);
+    badge.style.setProperty('--flag', COLORS[flag.color] ?? COLORS[0]);
     return badge;
 }
 
@@ -137,72 +135,28 @@ function open_flag_picker(event, scope, selected, on_change) {
 
 // Name, Farbe und Löschen eines Flags. done() kommt nach Zurück oder Löschen
 function flag_editor(scope, flag, done, back_label = 'Zurück') {
-    const editor = Object.assign(document.createElement('div'), {className: 'flag-editor'});
-
-    const back = Object.assign(document.createElement('button'), {className: 'menu-item', innerHTML: icon('back', 14) + '<span></span>'});
-    back.children[1].textContent = back_label;
-    back.onclick = done;
-
-    const name = Object.assign(document.createElement('input'), {className: 'picker-input', value: flag.name, maxLength: 40});
-    const message = Object.assign(document.createElement('div'), {className: 'menu-info'});
-    const rename = () => {
-        if (name.value.trim() === flag.name) return;
-        update_flag(flag, {name: name.value.trim()}, name, message);
-    };
-    name.onchange = rename;
-    name.onkeydown = (e) => {
-        if (e.key === 'Enter') rename();
-    };
-
-    const swatches = Object.assign(document.createElement('div'), {className: 'swatches'});
-    FLAG_COLORS.forEach((color, index) => {
-        const swatch = Object.assign(document.createElement('button'), {className: 'swatch' + (flag.color === index ? ' active' : '')});
-        swatch.style.setProperty('--flag', color);
-        swatch.setAttribute('aria-label', `Farbe ${index + 1}`);
-        swatch.onclick = () => update_flag(flag, {color: index}, swatch, message).then(ok => {
-            if (!ok) return;
-            swatches.querySelector('.active')?.classList.remove('active');
-            swatch.classList.add('active');
-        });
-        swatches.appendChild(swatch);
-    });
-
-    const remove = Object.assign(document.createElement('button'), {className: 'menu-item danger', innerHTML: icon('trash', 14) + '<span>Löschen</span>'});
-    if (flag.count) remove.insertAdjacentHTML('beforeend', `<span class="menu-hint">${flag.count}× benutzt</span>`);
-    remove.onclick = () => {
-        if (flag.count && !confirm(`„${flag.name}“ löschen? Es wird von ${flag.count} Einträgen entfernt.`)) return;
-        post('/api/flags/delete', {id: flag.id}).then(data => {
-            if (data.body.status !== 'ok') {
-                flash(remove, false);
-                return;
-            }
+    return item_editor({
+        item: flag,
+        max_length: 40,
+        back_label,
+        done,
+        save: (changes) => post('/api/flags/update', {id: flag.id, ...changes}),
+        changed: flags_changed,
+        remove_hint: flag.count ? `${flag.count}× benutzt` : '',
+        remove_question: flag.count ? `„${flag.name}“ löschen? Es wird von ${flag.count} Einträgen entfernt.` : '',
+        remove: () => post('/api/flags/delete', {id: flag.id}).then(data => {
+            if (data.body.status !== 'ok') return false;
             flags[scope] = flags[scope].filter(other => other.id !== flag.id);
             flags_changed();
-            done();
-        });
-    };
-
-    editor.append(back, Object.assign(document.createElement('div'), {className: 'menu-separator'}), name, swatches, message, remove);
-    return editor;
+            return true;
+        }),
+    });
 }
 
 // Editor als eigenes Popup, z.B. aus einer Liste aller Flags
 function open_flag_editor(event, scope, flag) {
-    const popup = Object.assign(document.createElement('div'), {className: 'menu flag-picker'});
+    const popup = Object.assign(document.createElement('div'), {className: 'menu item-popup'});
     popup.appendChild(flag_editor(scope, flag, close_menu, 'Schließen'));
     open_popup(event, popup);
     popup.querySelector('input').focus({preventScroll: true});
-}
-
-function update_flag(flag, changes, element, message) {
-    return post('/api/flags/update', {id: flag.id, ...changes}).then(data => {
-        const ok = data.body.status === 'ok';
-        flash(element, ok);
-        message.textContent = ok ? '' : data.body.massage;
-        if (ok) {
-            Object.assign(flag, changes);
-            flags_changed();
-        }
-        return ok;
-    });
 }

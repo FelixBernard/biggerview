@@ -1,3 +1,6 @@
+// Farben für Flags und Skills, in der DB steht der Index. Die Anzahl muss zu COLOR_COUNT in sql/sql.py passen
+const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+
 function post(path, body = {}) {
     return fetch(window.origin + path, {
         method: 'POST',

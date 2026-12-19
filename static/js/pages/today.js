@@ -71,6 +71,7 @@ function load() {
         show_food();
     })
     .catch(error => console.error('Error:', error));
+    show_skill_day(document.getElementById('skill-day'), date_input.value);
 }
 
 function shift_day(days) {

@@ -54,7 +54,7 @@ def create_food_table():
 
 '''
 Flags
-scope 'day' für Diary-Tage, 'food' für Mahlzeiten; color ist der Index in FLAG_COLORS (static/js/lib/flags.js)
+scope 'day' für Diary-Tage, 'food' für Mahlzeiten; color ist der Index in COLORS (static/js/lib/common.js)
 '''
 
 def create_flag_table():
@@ -68,10 +68,14 @@ def create_food_flag_table():
 
 '''
 Skills
+skill_log: ein Eintrag pro Skill und Tag, points 1 bis 3 (etwas, normal, viel)
 '''
 
-def create_skills_table():
-    init_query("CREATE TABLE IF NOT EXISTS skills (user_id int, skilltext text, score int)")
+def create_skill_table():
+    init_query("CREATE TABLE IF NOT EXISTS skill (id int not null Auto_increment, user_id int, name varchar(60), color int, archived bool NOT NULL DEFAULT false, PRIMARY KEY (id), UNIQUE (user_id, name))")
+
+def create_skill_log_table():
+    init_query("CREATE TABLE IF NOT EXISTS skill_log (skill_id int, date DATE, points int, note text, PRIMARY KEY (skill_id, date))")
 
 '''
 System
@@ -106,7 +110,8 @@ def create_all():
     create_flag_table()
     create_diary_flag_table()
     create_food_flag_table()
-    create_skills_table()
+    create_skill_table()
+    create_skill_log_table()
 
     create_blocked_ip_table()
     create_log_table()

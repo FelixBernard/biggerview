@@ -1,6 +1,6 @@
 from sql.db import init_query, insert_query, run_queries, universel_db_query  # noqa: F401
 
-FLAG_COLOR_COUNT = 8
+COLOR_COUNT = 8    # Farben für Flags und Skills, siehe COLORS in static/js/lib/common.js
 
 def insert_general_user_table(email, password) -> bool:
     return init_query("INSERT INTO user VALUES (%s, %s)", (email, password))
@@ -148,6 +148,6 @@ def get_or_create_flag(user_id:int, scope:str, name:str):
     if flag:
         return flag
     count, err = universel_db_query("SELECT COUNT(*) AS n FROM flag WHERE user_id = %s AND scope = %s", False, (user_id, scope))
-    if err or init_query("INSERT INTO flag (user_id, scope, name, color) VALUES (%s, %s, %s, %s)", (user_id, scope, name, count[0]["n"] % FLAG_COLOR_COUNT)):
+    if err or init_query("INSERT INTO flag (user_id, scope, name, color) VALUES (%s, %s, %s, %s)", (user_id, scope, name, count[0]["n"] % COLOR_COUNT)):
         return None
     return get_flag(user_id, scope, name)
