@@ -10,7 +10,7 @@ let apiData_activity = null;
 path_button.addEventListener('click', function() {
     const ctx = document.getElementById('myChart');
 
-    // Funktion zum Laden der Daten
+    // loads the data
     function get_data_from_db() {
         const link = window.origin + '/api/admin/requests';
 
@@ -25,11 +25,11 @@ path_button.addEventListener('click', function() {
         .then(apiData => {
 
             apiData = apiData.body.massage.datas;
-            // Extrahiere Keys und Values aus dem Objekt
+            // keys and values of the object
             const labels = apiData.map(item => item.useragent);
             const data = apiData.map(item => item.count);
 
-            // Erstelle das Chart mit den geladenen Daten
+            // chart with the loaded data
             reload_chart('bar', labels ,'Activity', data, {
                 beginAtZero: true,
                 type: 'logarithmic'
@@ -40,14 +40,14 @@ path_button.addEventListener('click', function() {
         });
     }
 
-    // Rufe die Funktion auf, um die Daten zu laden
+    // load the data
     get_data_from_db();
 });
 
 activity_button.addEventListener('click', function() {
     const ctx = document.getElementById('myChart');
 
-    // Funktion zum Laden der Daten
+    // loads the data
     function get_data_from_db() {
         const link = window.origin + '/api/admin/activity';
 
@@ -61,11 +61,11 @@ activity_button.addEventListener('click', function() {
         .then(response => response.json())
         .then(apiData => {
             apiData = apiData.body.massage.datas;
-            // Extrahiere Keys und Values aus dem Objekt
+            // keys and values of the object
             const labels = apiData.map(item => item.hour);
             const data = apiData.map(item => item.request_count);
 
-            // Erstelle das Chart mit den geladenen Daten
+            // chart with the loaded data
             reload_chart('line', labels ,'Activity', data, {
                 beginAtZero: true
             });
@@ -75,7 +75,7 @@ activity_button.addEventListener('click', function() {
         });
     }
 
-    // Rufe die Funktion auf, um die Daten zu laden
+    // load the data
     get_data_from_db();
 });
 

@@ -1,4 +1,4 @@
-// Ein Skill: Level, Heatmap über ein Jahr, Notizen und alle Einträge, auch die der Skills, die für ihn zählen
+// One skill: level, heatmap over a year, notes and all entries, including those of the skills that count for it
 const skill_id = Number(window.location.pathname.split('/').pop());
 const note_form = document.getElementById('note-form');
 let skills = [];
@@ -52,7 +52,7 @@ function show_logs() {
     rows.forEach((row, i) => add_row_menu(row, [{label: 'Tag bearbeiten', icon: 'edit', action: () => open_day(logs[i].date)}]));
 }
 
-// Textfeld wächst mit dem Text
+// the text field grows with the text
 function fit(area) {
     area.style.height = 'auto';
     area.style.height = `${area.scrollHeight + 2}px`;

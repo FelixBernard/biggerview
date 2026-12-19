@@ -4,13 +4,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const sliderContainer = document.querySelector('.glossy-slider');
     let currentChart = 'line';
 
-    // Button-Logik
+    // buttons
     buttons.forEach(button => {
         button.addEventListener('click', function() {
-            // Berechne die Breite eines Buttons
+            // width of a button
             const buttonWidth = sliderContainer.clientWidth / buttons.length;
 
-            // Setze die Position des Sliders
+            // position of the slider
             if (this.dataset.chart === 'line') {
                 slider.style.left = '5px';
                 slider.style.width = `calc(${buttonWidth}px - 10px)`;
@@ -19,13 +19,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 slider.style.width = `calc(${buttonWidth}px - 10px)`;
             }
 
-            // Aktiven Button markieren
+            // mark the active button
             buttons.forEach(btn => btn.classList.remove('active'));
             this.classList.add('active');
         });
     });
 
-    // Initialisierung: Setze die Breite des Sliders beim Laden der Seite
+    // set the width of the slider when the page loads
     window.addEventListener('resize', function() {
         const buttonWidth = sliderContainer.clientWidth / buttons.length;
         if (currentChart === 'line') {
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function() {
         slider.style.width = `calc(${buttonWidth}px - 10px)`;
     });
 
-    // Initialisierung beim Laden der Seite
+    // when the page loads
     const buttonWidth = sliderContainer.clientWidth / buttons.length;
     slider.style.width = `calc(${buttonWidth}px - 10px)`;
 });

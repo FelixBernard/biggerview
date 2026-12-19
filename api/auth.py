@@ -28,10 +28,10 @@ def api_login():
             sql.insert_log(time=datetime.now(timezone.utc), kind="WARN", status="login failed", mas="could not extract data from json in api_login; code:" + code)
             return jsonify(create_post_response('error', 'login failed ' + code, '/login')), 400
 
-        # suchen nach email in email db, möchten keinen err provozieren
+        # look up the email without provoking an error
         found_email, found_password_hash, found_err = sql.search_for_user_email(current_email)
 
-        # keine email gefunden
+        # email not found
         if found_err:
             sql.insert_log(time=datetime.now(timezone.utc), kind="WARN", status="login failed", mas="email not found in db in api_login; code:" + code)
             return jsonify(create_post_response('error', 'login failed ' + code, '/login')), 400
@@ -59,7 +59,7 @@ def api_login():
                 return jsonify(create_post_response('error', 'login failed ' + code, url='/login')), 400 
         id, err = sql.get_id('member', found_email)
         if err:
-            # kein id gefunden, obwohl email gefunden wurde, das sollte nicht passieren
+            # email found but no id, should not happen
             return jsonify(create_post_response('error', 'login failed (667)', '/login')), 400
         if hash_in(current_password + Config.SALT) == found_password_hash:
             temp_member = Member(id=id)

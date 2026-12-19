@@ -18,7 +18,7 @@ func DDos() error {
 }
 
 func TestLoginEndpoint() error {
-	// JSON-Daten für den POST-Request
+	// JSON data for the POST request
 	loginData := map[string]string{
 		"e-mail":   "febernard2111@gmail.com",
 		"password": "123",
@@ -28,34 +28,34 @@ func TestLoginEndpoint() error {
 		return err
 	}
 
-	// Erstelle eine neue HTTP POST-Anfrage
+	// new HTTP POST request
 	req, err := http.NewRequest("POST", "http://localhost:8080/api/login", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return err
 	}
 
-	// Setze den Content-Type Header
+	// set the Content-Type header
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 
 	// req.AddCookie()
 
-	// Erstelle einen HTTP-Client
+	// HTTP client
 	client := &http.Client{}
 
-	// Versende die Anfrage
+	// send the request
 	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
 
-	// Überprüfe den Statuscode
+	// check the status code
 	if status := resp.StatusCode; status != http.StatusOK {
 		return fmt.Errorf("handler returned wrong status code: got %v want %v", status, http.StatusOK)
 	}
 
-	// Cookies überprüfen
+	// check the cookies
 	cookies := resp.Cookies()
 	var sessionIDCookie *http.Cookie
 	for _, cookie := range cookies {
@@ -68,7 +68,7 @@ func TestLoginEndpoint() error {
 		return fmt.Errorf("expected session_id cookie with value 'abc123', got: %v", sessionIDCookie)
 	}
 
-	// Überprüfe die Antwortdaten
+	// check the response data
 	expected := `{"message":"Login successful!"}`
 	bodyBytes, _ := io.ReadAll(resp.Body)
 	if string(bodyBytes) != expected {
@@ -80,7 +80,7 @@ func TestLoginEndpoint() error {
 }
 
 func TestProtectedEndpoint() error {
-	// Erstes Login, um das Cookie zu erhalten
+	// first login to get the cookie
 	loginData := map[string]string{
 		"username": "testuser",
 		"password": "testpass",
@@ -101,7 +101,7 @@ func TestProtectedEndpoint() error {
 	}
 	defer resp.Body.Close()
 
-	// Extrahiere das Cookie
+	// extract the cookie
 	var sessionIDCookie *http.Cookie
 	for _, cookie := range resp.Cookies() {
 		if cookie.Name == "user" {
@@ -114,7 +114,7 @@ func TestProtectedEndpoint() error {
 		return fmt.Errorf("no session_id cookie found")
 	}
 
-	// Zweite Anfrage mit dem Cookie
+	// second request with the cookie
 	req, err = http.NewRequest("GET", "http://localhost:5000/protected", nil)
 	if err != nil {
 		return err
@@ -127,13 +127,13 @@ func TestProtectedEndpoint() error {
 	}
 	defer resp.Body.Close()
 
-	// Überprüfe den Statuscode
+	// check the status code
 	if status := resp.StatusCode; status != http.StatusOK {
 		return fmt.Errorf("handler returned wrong status code: got %v want %v",
 			status, http.StatusOK)
 	}
 
-	// Überprüfe die Antwortdaten
+	// check the response data
 	expected := `{"message":"You are logged in!"}`
 	bodyBytes, _ := io.ReadAll(resp.Body)
 	if string(bodyBytes) != expected {
@@ -143,7 +143,7 @@ func TestProtectedEndpoint() error {
 	return nil
 }
 
-// APIRequest enthält die Konfigurationsdaten für eine Anfrage
+// APIRequest holds the configuration of one request
 type APIRequest struct {
 	URL                 string
 	JSONPayload         map[string]string
@@ -153,7 +153,7 @@ type APIRequest struct {
 	CookieValue2        string
 	CookieName3         string
 	CookieValue3        string
-	ExpectedID          string // Erwarteter Cookie-Wert (z. B. "abc123")
+	ExpectedID          string // expected cookie value (e.g. "abc123")
 	ExpectedBody        string
 	ExpectedStatus      int
 	Checkcookie         bool
@@ -161,56 +161,56 @@ type APIRequest struct {
 	ToCheckCookieValues string
 }
 
-// SendAPIRequest führt eine HTTP-Anfrage mit den angegebenen Parametern aus
+// SendAPIRequest sends an HTTP request with the given parameters
 func SendAPIRequest(apiReq APIRequest) error {
-	// JSON-Daten erstellen
+	// JSON data
 	jsonData, err := json.Marshal(apiReq.JSONPayload)
 	if err != nil {
 		return fmt.Errorf("error marshaling JSON: %v", err)
 	}
 
-	// Erstelle eine neue HTTP POST-Anfrage
+	// new HTTP POST request
 	req, err := http.NewRequest("POST", apiReq.URL, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return fmt.Errorf("error creating HTTP request: %v", err)
 	}
 
-	// Setze Header
+	// set the headers
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 
-	// Setze den Cookie
+	// set the cookie
 	req.AddCookie(&http.Cookie{Name: apiReq.CookieName, Value: apiReq.CookieValue})
 	req.AddCookie(&http.Cookie{Name: apiReq.CookieName2, Value: apiReq.CookieValue2})
 	req.AddCookie(&http.Cookie{Name: apiReq.CookieName3, Value: apiReq.CookieValue3})
 
-	// HTTP-Client erstellen
+	// HTTP client
 	client := &http.Client{}
 
-	// Anfrage senden
+	// send the request
 	resp, err := client.Do(req)
 	if err != nil {
 		return fmt.Errorf("error executing HTTP request: %v", err)
 	}
 	defer resp.Body.Close()
 
-	// Überprüfen der Antwort des Servers
-	// Überprüfe den Statuscode
+	// check the server response
+	// check the status code
 	if status := resp.StatusCode; status != apiReq.ExpectedStatus {
 		return fmt.Errorf("handler returned wrong status code: got %v want %v", status, apiReq.ExpectedStatus)
 	}
 
-	// Cookies überprüfen
+	// check the cookies
 	cookies := resp.Cookies()
 	var idCookie *http.Cookie
 	for _, cookie := range cookies {
-		if cookie.Name == apiReq.ToCheckCookieName { // Ersetze "user" durch den Namen des erwarteten Cookies
+		if cookie.Name == apiReq.ToCheckCookieName { // replace "user" with the name of the expected cookie
 			idCookie = cookie
 			break
 		}
 	}
 
-	// Überprüfe, ob der 5. Buchstabe des ID-Cookies ein 'm' ist
+	// check whether the 5th letter of the id cookie is an 'm'
 	if apiReq.Checkcookie {
 		if idCookie == nil || len(idCookie.Value) < 1 || idCookie.Value[0] != apiReq.ToCheckCookieValues[0] {
 			return fmt.Errorf("expected the 5th character of the 'user' cookie to be 'm', got: %v", idCookie)
@@ -218,7 +218,7 @@ func SendAPIRequest(apiReq APIRequest) error {
 		fmt.Printf("got cookie: %v\n", idCookie)
 	}
 
-	// Antwortdaten überprüfen
+	// check the response data
 	// bodyBytes, err := io.ReadAll(resp.Body)
 	// if err != nil {
 	// 	return fmt.Errorf("error reading response body: %v", err)
@@ -232,7 +232,7 @@ func SendAPIRequest(apiReq APIRequest) error {
 	return nil
 }
 
-// Beispiel für mehrere API-Anfragen
+// example with several API requests
 func TestMultipleAPIRequests() {
 	requests := []APIRequest{
 		{

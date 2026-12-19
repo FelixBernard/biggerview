@@ -62,7 +62,7 @@ select option {
     background-color: var(--surface-solid);
 }
 
-/* Flächen: einfarbig mit Rand, helle Oberkante und ein leichter Schimmer oben geben etwas Glanz */
+/* Surfaces: one color with a border, a light top edge and a slight shimmer at the top give a little gloss */
 
 .card, #navbar {
     background-color: var(--surface-solid);

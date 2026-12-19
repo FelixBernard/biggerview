@@ -33,7 +33,7 @@ function average(values) {
     return list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
 }
 
-// r -> Hintergrund zwischen grauer Mitte und blau/rot
+// r -> background between a grey middle and blue/red
 function cell_color(r) {
     const pole = r >= 0 ? color('--positive') : color('--negative');
     return `color-mix(in srgb, ${pole} ${Math.round(Math.abs(r) * 85)}%, ${color('--neutral')})`;
@@ -157,7 +157,7 @@ function show_scatter(feature) {
     show_ranking();
 }
 
-// Verlauf als Fläche wie in Beszel, Fadenkreuz-Tooltip über den Index
+// history as an area like in Beszel, crosshair tooltip over the index
 function time_chart(canvas_id, rows, key) {
     const points = rows.filter(r => r[key] !== null && r[key] !== undefined);
     const canvas = document.getElementById(canvas_id);

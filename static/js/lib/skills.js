@@ -1,11 +1,11 @@
-// Skills: was man langsam besser kann. Pro Tag und Skill ein Eintrag mit 1 bis 3 Punkten.
-// Ein Skill kann für andere mitzählen (parent_ids), deren Punkte sind dann die eigenen plus die aller Skills, die für sie zählen.
+// Skills: what you slowly get better at. One entry per day and skill with 1 to 3 points.
+// A skill can count for others (parent_ids), their points are then their own plus those of all skills that count for them.
 
 const SKILL_POINTS = {1: 'etwas', 2: 'normal', 3: 'viel'};
-const STALE_DAYS = 14;  // so lange ohne Eintrag, dann wird der Skill markiert
+const STALE_DAYS = 14;  // days without an entry before the skill is marked
 
-// Ab Level n hat man 5 · n(n-1)/2 Punkte: von Level 1 auf 2 sind es 5, danach jedes Level 5 mehr.
-// Mit einem normalen Eintrag am Tag ist man nach knapp 4 Wochen auf Level 5, nach gut 3½ Monaten auf Level 10
+// Level n starts at 5 · n(n-1)/2 points: from level 1 to 2 it takes 5, then 5 more for every level.
+// With one normal entry a day you reach level 5 after almost 4 weeks and level 10 after a good 3½ months
 function level_start(level) {
     return 5 * level * (level - 1) / 2;
 }
@@ -32,12 +32,12 @@ function skill_badge(skill) {
     return badge;
 }
 
-// Skills, die für skill mitzählen
+// the skills that count for skill
 function skill_children(skill, skills) {
     return skills.filter(other => other.parent_ids.includes(skill.id));
 }
 
-// wofür ein Skill mitzählt oder welche Skills für ihn zählen, beides zusammen gibt es nicht
+// what a skill counts for or which skills count for it, never both
 function skill_links(skill, skills) {
     const parents = skills.filter(other => skill.parent_ids.includes(other.id));
     const children = skill_children(skill, skills);
@@ -64,7 +64,7 @@ function is_stale(skill) {
     return !skill.archived && skill.last && days_since(skill.last) > STALE_DAYS;
 }
 
-// Einträge nach Datum, nur die der Skills in ids (ohne ids alle)
+// entries by date, only those of the skills in ids (all without ids)
 function entries_by_date(logs, ids = null) {
     const days = new Map();
     for (const log of logs) {
@@ -75,8 +75,8 @@ function entries_by_date(logs, ids = null) {
     return days;
 }
 
-// Heatmap der letzten weeks Wochen bis heute, jede Spalte eine Woche von Mo bis So.
-// max: Punkte an einem Tag, ab denen die Zelle die volle Farbe hat. name(skill_id) für den Tooltip, on_pick(datum) beim Klick
+// heatmap of the last weeks weeks until today, every column one week from Monday to Sunday.
+// max: points on a day from which the cell has the full color. name(skill_id) for the tooltip, on_pick(date) on a click
 function heatmap(weeks, days, max, {color = 'var(--primary)', labels = false, selected = null, name, on_pick}) {
     const grid = Object.assign(document.createElement('div'), {className: 'heatmap' + (labels ? ' labeled' : '')});
     grid.style.setProperty('--heat', color);
@@ -95,7 +95,7 @@ function heatmap(weeks, days, max, {color = 'var(--primary)', labels = false, se
     for (let index = 0; local_date(day) <= today; index++, day.setDate(day.getDate() + 1)) {
         const iso = local_date(day);
         const week = Math.floor(index / 7);
-        // Monatsname über der ersten Woche, die in einem neuen Monat anfängt
+        // month name above the first week that starts in a new month
         if (labels && index % 7 === 0 && week > 0 && day.getDate() <= 7) {
             const month = Object.assign(document.createElement('span'), {className: 'heat-label month', textContent: day.toLocaleDateString('de-DE', {month: 'short'})});
             month.style.gridArea = `1 / ${week + 2}`;
@@ -113,8 +113,8 @@ function heatmap(weeks, days, max, {color = 'var(--primary)', labels = false, se
     return grid;
 }
 
-// Liste der Skills für einen Tag: wählen, wie viel man daran gearbeitet hat, dazu eine Notiz.
-// Ein zweiter Klick auf die gewählte Stufe löscht den Eintrag. on_change() kommt nach jedem Speichern
+// list of the skills for a day: choose how much you worked on it, plus a note.
+// a second click on the chosen step deletes the entry. on_change() runs after every save
 function show_skill_day(container, date, on_change = () => {}, empty = 'Noch keine Skills, die legst du auf der Skills-Seite an.') {
     return post('/api/skills/day', {"date": date})
     .then(data => {
@@ -123,7 +123,7 @@ function show_skill_day(container, date, on_change = () => {}, empty = 'Noch kei
             container.replaceChildren(Object.assign(document.createElement('p'), {className: 'muted', textContent: empty}));
             return;
         }
-        // ändert sich ein Eintrag, ändert sich auch das Level der Skills, für die er mitzählt
+        // when an entry changes, so does the level of the skills it counts for
         const rows = new Map();
         const add_to_parents = (skill, diff) => skill.parent_ids.forEach(id => rows.get(id)?.add_xp(diff));
         skills.forEach(skill => rows.set(skill.id, skill_row(skill, date, on_change, add_to_parents)));
@@ -154,7 +154,7 @@ function skill_row(skill, date, on_change, add_to_parents) {
         skill.xp += diff;
         show();
     };
-    // nacheinander senden, damit bei schnellem Klicken die letzte Auswahl gewinnt
+    // send one after another so that with fast clicking the last choice wins
     let queue = Promise.resolve();
     const save = (element) => {
         const body = {"skill_id": skill.id, "date": date, "points": skill.points, "note": note.value};
@@ -181,8 +181,8 @@ function skill_row(skill, date, on_change, add_to_parents) {
     return row;
 }
 
-// Name, Farbe, wofür er mitzählt, Archivieren und Löschen. skills: alle Skills des Nutzers aus skills/list.
-// changed() nach jeder Änderung, removed() nach dem Löschen
+// name, color, what it counts for, archiving and deleting. skills: all skills of the user from skills/list.
+// changed() after every change, removed() after deleting
 function open_skill_editor(event, skill, skills, {changed, removed}) {
     const popup = Object.assign(document.createElement('div'), {className: 'menu item-popup'});
     popup.appendChild(item_editor({
@@ -216,7 +216,7 @@ function open_skill_editor(event, skill, skills, {changed, removed}) {
     popup.querySelector('input').focus({preventScroll: true});
 }
 
-// Auswahl, für welche Skills skill mitzählt. Nur eine Ebene: Skills, für die schon andere zählen, zählen selbst für keinen
+// picker for the skills that skill counts for. Only one level: skills that others count for count for no other skill
 function open_parent_picker(event, skill, skills, changed) {
     const picker = Object.assign(document.createElement('div'), {className: 'menu item-popup'});
     const info = (text) => Object.assign(document.createElement('div'), {className: 'menu-info', textContent: text});

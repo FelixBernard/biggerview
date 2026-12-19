@@ -1,4 +1,4 @@
-/* Buttons und Eingaben */
+/* Buttons and inputs */
 
 .button {
     display: inline-flex;
@@ -117,7 +117,7 @@ input[type="checkbox"] {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 70%, transparent);
 }
 
-/* Tabellen */
+/* Tables */
 
 .table-wrapper {
     overflow-x: auto;
@@ -185,7 +185,7 @@ tr:hover .row-handle button, .row-handle button:focus-visible {
     color: var(--foreground);
 }
 
-/* Menü (Klick auf ein Element) */
+/* Menu (click on an element) */
 
 .menu {
     position: fixed;
@@ -269,7 +269,7 @@ tr:hover .row-handle button, .row-handle button:focus-visible {
     justify-content: center;
 }
 
-/* Kennzahlen */
+/* Stats */
 
 .stats {
     display: grid;
@@ -443,7 +443,7 @@ tr:hover .flag-empty, .flag-button:hover .flag-empty {
     border-color: var(--foreground);
 }
 
-/* Mahlzeit eintragen */
+/* Meal entry */
 
 .food-entry {
     display: flex;
@@ -522,7 +522,7 @@ tr:hover .flag-empty, .flag-button:hover .flag-empty {
     color: var(--foreground);
 }
 
-/* Skills eines Tages, auf der Skills-Seite und unter Heute */
+/* Skills of a day, on the Skills page and on Today */
 
 .skill-day {
     container-type: inline-size;
@@ -603,7 +603,7 @@ tr:hover .flag-empty, .flag-button:hover .flag-empty {
     border-radius: 50%;
 }
 
-/* Tabellen mit Tagesgruppen und Stift-Modus */
+/* Tables with day groups and pencil mode */
 
 tr.group-row td {
     padding-top: 0.9rem;

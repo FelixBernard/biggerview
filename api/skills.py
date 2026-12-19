@@ -6,12 +6,12 @@ from api.helpers import ok, err, login_required, json_body, read_date, read_int,
 MAX_NAME = 60
 MAX_NOTE = 5000
 LOG_FIELDS = {
-    "points": (1, 3),   # etwas, normal, viel
+    "points": (1, 3),   # "etwas", "normal", "viel" on the page
     "note": "text",
 }
-HEATMAP_DAYS = 371      # 53 Wochen
+HEATMAP_DAYS = 371      # 53 weeks
 
-# Jeder Eintrag zählt für seinen Skill (owner) und für alle Skills, für die dieser mitzählt
+# every entry counts for its own skill (owner) and for all skills that skill counts for
 CONTRIB = """
     WITH contrib AS (
         SELECT skill_id AS owner, date, points FROM skill_log
@@ -57,7 +57,7 @@ def name_taken(user_id:int, name:str, skill_id:int=None) -> bool:
     return any(row["id"] != skill_id for row in rows)
 
 def check_parents(user_id:int, skill:dict, parent_ids:list):
-    """Nur eine Ebene: wer mitzählt, hat keine eigenen Unter-Skills, und die Ziele zählen selbst für keinen."""
+    """Only one level: a skill that counts for others has no sub-skills, and its targets count for no other skill."""
     if not parent_ids:
         return
     if skill["id"] in parent_ids:
@@ -77,7 +77,7 @@ def check_parents(user_id:int, skill:dict, parent_ids:list):
 @api.route("skills/list", methods=['POST'])
 @login_required
 def skills_list(user):
-    """Alle Skills mit ihren Summen (inklusive der Skills, die für sie zählen) und die Einträge der letzten 53 Wochen für die Heatmaps."""
+    """All skills with their sums (including the skills that count for them) and the entries of the last 53 weeks for the heatmaps."""
     today = datetime.now().date()
     skills = query(CONTRIB + f"""
         SELECT s.id, s.name, s.color, s.archived, {PARENT_IDS}, COALESCE(SUM(c.points), 0) AS xp, COUNT(DISTINCT c.date) AS days,
@@ -90,14 +90,14 @@ def skills_list(user):
         WHERE s.user_id = %s AND l.date > %s
     """, (user.id, today - timedelta(days=HEATMAP_DAYS)))
     for skill in skills:
-        # SUM liefert Decimal, das würde als Text verschickt
+        # SUM returns Decimal, which would be sent as text
         skill.update(xp=int(skill["xp"]), archived=bool(skill["archived"]))
     return ok({"skills": to_json_rows(split_ids(skills, "parent_ids")), "logs": to_json_rows(logs)})
 
 @api.route("skills/detail", methods=['POST'])
 @login_required
 def skills_detail(user):
-    """Alle Einträge eines Skills und der Skills, die für ihn zählen, und seine Notizen."""
+    """All entries of a skill and of the skills that count for it, and its notes."""
     skill = own_skill(user.id, read_int(json_body(), "id"))
     logs = query("""
         SELECT skill_id, date, points, note FROM skill_log
@@ -109,7 +109,7 @@ def skills_detail(user):
 @api.route("skills/day", methods=['POST'])
 @login_required
 def skills_day(user):
-    """Aktive Skills mit ihrem Eintrag für ein Datum, archivierte nur, wenn sie an dem Tag einen haben."""
+    """Active skills with their entry for a date, archived ones only if they have one on that day."""
     date = read_date(json_body())
     rows = query(CONTRIB + f"""
         SELECT s.id, s.name, s.color, d.points, d.note, {PARENT_IDS},
@@ -124,7 +124,7 @@ def skills_day(user):
 @api.route("skills/log", methods=['POST'])
 @login_required
 def skills_log(user):
-    """Setzt den Eintrag eines Skills für einen Tag, ohne points wird er gelöscht."""
+    """Sets the entry of a skill for a day, without points it is deleted."""
     data = json_body()
     skill = own_skill(user.id, read_int(data, "skill_id"))
     date = read_date(data)
@@ -145,7 +145,7 @@ def skills_create(user):
     if name_taken(user.id, name):
         raise BadInput(f"{name} gibt es schon")
     used = [row["color"] for row in query("SELECT color FROM skill WHERE user_id = %s", (user.id,))]
-    color = min(range(sql.COLOR_COUNT), key=used.count)    # die erste Farbe, die am seltensten vergeben ist
+    color = min(range(sql.COLOR_COUNT), key=used.count)    # the first of the least used colors
     if sql.insert_query("INSERT INTO skill (user_id, name, color) VALUES (%s, %s, %s)", (user.id, name, color)):
         return err()
     return ok()
@@ -153,7 +153,7 @@ def skills_create(user):
 @api.route("skills/update", methods=['POST'])
 @login_required
 def skills_update(user):
-    """Ändert name, color, archived und parent_ids (für welche Skills er mitzählt), jeweils nur, wenn mitgeschickt."""
+    """Changes name, color, archived and parent_ids (the skills it counts for), each only if sent."""
     data = json_body()
     skill = own_skill(user.id, read_int(data, "id"))
     if "name" in data:

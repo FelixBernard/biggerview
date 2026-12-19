@@ -1,5 +1,5 @@
-// Menüs und Popups, die sich beim Klick auf ein Element öffnen.
-// open_menu items: [{label, icon, hint, danger, action}], {info} als reine Textzeile oder 'separator'
+// Menus and popups that open on a click on an element.
+// open_menu items: [{label, icon, hint, danger, action}], {info} as a plain text line or 'separator'
 
 const ICONS = {
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
@@ -28,7 +28,7 @@ function close_menu() {
     }
 }
 
-// legt ein Element als Popup an den Klickpunkt, bei Tastatur an das Element, und hält es im Fenster
+// places an element as a popup at the click point, with the keyboard at the element, and keeps it inside the window
 function open_popup(event, element) {
     event.preventDefault();
     event.stopPropagation();
@@ -71,9 +71,9 @@ function open_menu(event, items) {
     menu.querySelector('.menu-item')?.focus();
 }
 
-// Name, Farbe und Löschen eines Eintrags mit Farbe (Flags, Skills). done() kommt nach Zurück oder Löschen.
-// save(changes) und remove() schicken die Änderung ab: save gibt die Antwort der API zurück, remove ob es geklappt hat.
-// changed() kommt nach jedem Speichern, extra sind weitere Menüpunkte {label, icon, action} vor Löschen
+// name, color and deleting of an item with a color (flags, skills). done() runs after going back or deleting.
+// save(changes) and remove() send the change: save returns the API response, remove whether it worked.
+// changed() runs after every save, extra are more menu items {label, icon, action} before delete
 function item_editor({item, max_length, save, changed, remove, remove_hint = '', remove_question = '', extra = [], back_label = 'Zurück', done}) {
     const editor = Object.assign(document.createElement('div'), {className: 'item-editor'});
     const message = Object.assign(document.createElement('div'), {className: 'menu-info'});
@@ -127,7 +127,7 @@ function item_editor({item, max_length, save, changed, remove, remove_hint = '',
     return editor;
 }
 
-// Knopf am Zeilenende, öffnet beim Klick das Menü; Rechtsklick auf die Zeile ebenso
+// button at the end of a row, a click opens the menu; so does a right click on the row
 function add_row_menu(row, items) {
     const button = document.createElement('button');
     button.innerHTML = icon('dots');
@@ -139,7 +139,7 @@ function add_row_menu(row, items) {
     row.addEventListener('contextmenu', (event) => open_menu(event, items));
 }
 
-// ein Ziel, das nicht mehr im Dokument hängt, wurde gerade neu gezeichnet (z.B. in der Flag-Auswahl) und zählt nicht als Klick daneben
+// a target that is no longer in the document was just redrawn (e.g. in the flag picker) and is no click outside
 document.addEventListener('click', (event) => {
     if (open_menu_element && event.target.isConnected && !open_menu_element.contains(event.target)) close_menu();
 });
@@ -151,7 +151,7 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') { event.preventDefault(); items[(index + 1) % items.length].focus(); }
     if (event.key === 'ArrowUp') { event.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
 });
-// beim Tippen in einem Popup (z.B. Flag-Auswahl) scrollt das Handy oder die Tastatur ändert die Größe, dann offen lassen
+// typing in a popup (e.g. the flag picker) scrolls the phone or the keyboard resizes the window, keep it open then
 function close_menu_unless_typing() {
     if (!open_menu_element?.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') close_menu();
 }

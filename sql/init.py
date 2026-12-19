@@ -1,7 +1,7 @@
 from sql.sql import init_query
 
 '''
-Essancal
+Essential
 '''
 
 def create_system_table() -> bool:
@@ -40,7 +40,7 @@ def create_diary_table():
 
 '''
 Tracking
-night.date ist der Tag, an dem man aufgewacht ist
+night.date is the day of waking up
 '''
 
 def create_night_table():
@@ -54,7 +54,7 @@ def create_food_table():
 
 '''
 Flags
-scope 'day' für Diary-Tage, 'food' für Mahlzeiten; color ist der Index in COLORS (static/js/lib/common.js)
+scope 'day' for diary days, 'food' for meals; color is the index in COLORS (static/js/lib/common.js)
 '''
 
 def create_flag_table():
@@ -68,9 +68,9 @@ def create_food_flag_table():
 
 '''
 Skills
-skill_log: ein Eintrag pro Skill und Tag, points 1 bis 3 (etwas, normal, viel)
-skill_link: skill_id zählt für parent_id mit, nur eine Ebene: ein parent zählt selbst für keinen anderen
-skill_note: Notizen zu einem Skill
+skill_log: one entry per skill and day, points 1 to 3 ("etwas", "normal", "viel")
+skill_link: skill_id counts for parent_id, only one level: a parent counts for no other skill
+skill_note: notes on a skill
 '''
 
 def create_skill_table():

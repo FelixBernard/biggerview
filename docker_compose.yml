@@ -6,7 +6,7 @@ services:
     build: .
     ports:
       - "3298:8099"
-    # Passwörter aus .env neben dieser Datei, ohne .env gelten die Standardwerte
+    # passwords from a .env next to this file, without .env the defaults apply
     environment:
       DB_HOST: db
       DB_USER: flaskuser
@@ -20,7 +20,7 @@ services:
 
   db:
     image: mariadb:11.4
-    # nur vom Rechner selbst erreichbar, nicht von außen
+    # reachable only from the machine itself, not from outside
     ports:
       - "127.0.0.1:3307:3306"
     environment:
@@ -33,7 +33,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    # eigener Name, MariaDB kann das Volume von MySQL 8 nicht lesen
+    # own name, MariaDB cannot read the MySQL 8 volume
     volumes:
       - mariadb_data:/var/lib/mysql
     restart: unless-stopped

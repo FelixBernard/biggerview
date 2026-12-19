@@ -1,4 +1,4 @@
-// Farben für Flags und Skills, in der DB steht der Index. Die Anzahl muss zu COLOR_COUNT in sql/sql.py passen
+// colors for flags and skills, the DB stores the index. The count has to match COLOR_COUNT in sql/sql.py
 const COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
 
 function post(path, body = {}) {
@@ -21,7 +21,7 @@ function format_date(iso) {
     return new Date(iso + 'T12:00').toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'});
 }
 
-// kurz grün oder rot umranden
+// briefly outline in green or red
 function flash(element, ok) {
     const name = ok ? 'saved' : 'failed';
     element.classList.add(name);
