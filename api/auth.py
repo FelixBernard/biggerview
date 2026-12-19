@@ -72,14 +72,3 @@ def api_login_totp():
         auth.log_event("totp_setup", account["email"], account["id"])
     auth.delete_session(token)
     return logged_in(account)
-
-@api.route("logout", methods=['POST'])
-def api_logout():
-    token = request.cookies.get(auth.COOKIE)
-    session = auth.find_session(token)
-    if session:
-        auth.log_event("logout", session["email"], session["account_id"])
-    auth.delete_session(token)
-    response, status = ok({"url": "/login"})
-    auth.clear_cookie(response)
-    return response, status
