@@ -203,3 +203,8 @@ select option {
 .muted {
     color: var(--muted);
 }
+
+p a {
+    color: var(--foreground);
+    text-underline-offset: 2px;
+}

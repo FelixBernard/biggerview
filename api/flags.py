@@ -87,7 +87,7 @@ def flags_update(user):
         flag["name"] = name
     if "color" in data:
         color = read_int(data, "color")
-        if not 0 <= color < sql.FLAG_COLOR_COUNT:
+        if not 0 <= color < sql.COLOR_COUNT:
             raise BadInput("Ungültige Farbe")
         flag["color"] = color
     if sql.insert_query("UPDATE flag SET name = %s, color = %s WHERE id = %s", (flag["name"], flag["color"], flag["id"])):

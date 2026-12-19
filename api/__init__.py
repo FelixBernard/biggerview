@@ -9,4 +9,4 @@ def bad_input(error):
     return err(str(error), 400)
 
 # Module registrieren ihre Routen am Blueprint
-from api import auth, admin, diary, track, food, flags  # noqa: E402,F401
+from api import auth, admin, diary, track, food, flags, skills  # noqa: E402,F401

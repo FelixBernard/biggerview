@@ -44,7 +44,7 @@ api/                JSON-Endpoints unter /api, ein Modul pro Bereich
 analysis/           Auswertung: rows.py baut die Tabelle pro Nacht, stats.py rechnet
 sql/                db.py Verbindung, init.py Tabellen, migrate.py Umstellungen alter DBs, sql.py Nutzer, Logs, Flags
 scripts/, user/     Login, Sessions, Hilfsfunktionen
-static/js/lib/      von mehreren Seiten genutzt (post, Menü, Flags, Mahlzeiten)
+static/js/lib/      von mehreren Seiten genutzt (post, Menü, Flags, Mahlzeiten, Skills)
 static/js/pages/    ein Skript pro Seite
 static/css/         base.css, components.css, pages/ für einzelne Seiten
 templates/main/parts/  Bausteine für mehrere Seiten
@@ -53,3 +53,5 @@ templates/main/parts/  Bausteine für mehrere Seiten
 `night.date` ist der Tag, an dem man aufgewacht ist. Was den Schlaf beeinflusst, steht also beim Vortag.
 
 Flags gibt es für Diary-Tage (`scope = 'day'`) und Mahlzeiten (`scope = 'food'`), verknüpft über `diary_flag` und `food_flag`. Die Analyse nimmt jedes Flag, das mindestens dreimal vorkommt, als eigenen Wert.
+
+Skills (`skill`) bekommen in `skill_log` pro Tag einen Eintrag mit 1 bis 3 Punkten. Das Level kommt aus der Summe der Punkte: von Level n auf n+1 braucht man 5·n Punkte (`skill_level` in `static/js/lib/skills.js`). Archivierte Skills behalten ihre Einträge, tauchen aber beim Eintragen nicht mehr auf.

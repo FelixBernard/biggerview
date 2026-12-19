@@ -6,6 +6,10 @@ def has_column(table:str, column:str) -> bool:
     rows, err = universel_db_query("SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = %s AND column_name = %s", False, (table, column))
     return not err and rows[0]["n"] > 0
 
+def has_table(table:str) -> bool:
+    rows, err = universel_db_query("SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = %s", False, (table,))
+    return not err and rows[0]["n"] > 0
+
 def has_primary_key(table:str) -> bool:
     rows, err = universel_db_query("SELECT COUNT(*) AS n FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = %s AND constraint_type = 'PRIMARY KEY'", False, (table,))
     return bool(err) or rows[0]["n"] > 0   # bei einem Fehler lieber nichts anfassen
@@ -74,3 +78,8 @@ def migrate():
             init_query(f"ALTER TABLE diary DROP COLUMN {column}")
     # erst nach dem Umwandeln der Flags, beim Zusammenführen bleibt nur der Text
     diary_primary_key()
+    # skills (user_id, skilltext, score) wurde nie benutzt, an ihre Stelle treten skill und skill_log
+    if has_table("skills"):
+        rows, err = universel_db_query("SELECT COUNT(*) AS n FROM skills", False)
+        if not err and rows[0]["n"] == 0:
+            init_query("DROP TABLE skills")

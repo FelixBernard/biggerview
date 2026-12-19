@@ -1,0 +1,49 @@
+{% extends "main/overlay.html" %}
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/skills.css') }}">
+    <script src="{{ url_for('static', filename='js/lib/skills.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/pages/skills.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Skills</h1>
+        <p>Was du langsam besser kannst, damit es nicht aus dem Blick gerät. Jeder Eintrag bringt 1 bis 3 Punkte, jedes Level braucht 5 mehr als das davor.</p>
+    </div>
+    <form class="toolbar" id="new-skill" autocomplete="off">
+        <input type="text" name="name" class="track-input" placeholder="Neuer Skill, z.B. Gitarre" maxlength="60" required>
+        <button class="button" type="submit">Anlegen</button>
+        <span class="form-message"></span>
+    </form>
+</div>
+
+<div class="skills-layout">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Letzte 12 Monate</h2>
+                <p class="card-description" id="year-summary"></p>
+            </div>
+        </div>
+        <div class="heatmap-scroll" id="year-heatmap"></div>
+        <div class="heat-legend muted">weniger <span class="heat-cell level-0"></span><span class="heat-cell level-1"></span><span class="heat-cell level-2"></span><span class="heat-cell level-3"></span><span class="heat-cell level-4"></span> mehr</div>
+    </section>
+
+    <section class="card" id="day-card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title" id="day-title">Heute</h2>
+                <p class="card-description">Woran hast du gearbeitet? Nochmal klicken nimmt den Eintrag zurück, Tage in den Heatmaps lassen sich zum Nachtragen anklicken.</p>
+            </div>
+            <div class="toolbar">
+                <button class="button outline icon" id="day-before" aria-label="Tag davor">&lsaquo;</button>
+                <input type="date" id="skill-date" class="track-input">
+                <button class="button outline icon" id="day-after" aria-label="Tag danach">&rsaquo;</button>
+            </div>
+        </div>
+        <div class="skill-day" id="skill-day"></div>
+    </section>
+
+    <div class="skill-cards" id="skill-cards"></div>
+</div>
+{% endblock %}

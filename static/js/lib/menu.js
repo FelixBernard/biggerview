@@ -10,7 +10,8 @@ const ICONS = {
     dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
-    back: '<path d="m15 18-6-6 6-6"/>'
+    back: '<path d="m15 18-6-6 6-6"/>',
+    archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'
 };
 
 function icon(name, size = 16) {
@@ -67,6 +68,62 @@ function open_menu(event, items) {
     });
     open_popup(event, menu);
     menu.querySelector('.menu-item')?.focus();
+}
+
+// Name, Farbe und Löschen eines Eintrags mit Farbe (Flags, Skills). done() kommt nach Zurück oder Löschen.
+// save(changes) und remove() schicken die Änderung ab: save gibt die Antwort der API zurück, remove ob es geklappt hat.
+// changed() kommt nach jedem Speichern, extra sind weitere Menüpunkte {label, icon, action} vor Löschen
+function item_editor({item, max_length, save, changed, remove, remove_hint = '', remove_question = '', extra = [], back_label = 'Zurück', done}) {
+    const editor = Object.assign(document.createElement('div'), {className: 'item-editor'});
+    const message = Object.assign(document.createElement('div'), {className: 'menu-info'});
+    const button = (label, icon_name, action, danger = false) => {
+        const element = Object.assign(document.createElement('button'), {className: 'menu-item' + (danger ? ' danger' : ''), innerHTML: icon(icon_name, 14) + '<span></span>'});
+        element.children[1].textContent = label;
+        element.onclick = action;
+        return element;
+    };
+    const apply = (changes, element) => save(changes).then(data => {
+        const ok = data.body.status === 'ok';
+        flash(element, ok);
+        message.textContent = ok ? '' : data.body.massage;
+        if (ok) {
+            Object.assign(item, changes);
+            changed();
+        }
+        return ok;
+    });
+
+    const name = Object.assign(document.createElement('input'), {className: 'picker-input', value: item.name, maxLength: max_length});
+    const rename = () => {
+        if (name.value.trim() !== item.name) apply({name: name.value.trim()}, name);
+    };
+    name.onchange = rename;
+    name.onkeydown = (e) => {
+        if (e.key === 'Enter') rename();
+    };
+
+    const swatches = Object.assign(document.createElement('div'), {className: 'swatches'});
+    COLORS.forEach((color, index) => {
+        const swatch = Object.assign(document.createElement('button'), {className: 'swatch' + (item.color === index ? ' active' : '')});
+        swatch.style.setProperty('--flag', color);
+        swatch.setAttribute('aria-label', `Farbe ${index + 1}`);
+        swatch.onclick = () => apply({color: index}, swatch).then(ok => {
+            if (!ok) return;
+            swatches.querySelector('.active')?.classList.remove('active');
+            swatch.classList.add('active');
+        });
+        swatches.appendChild(swatch);
+    });
+
+    const remove_button = button('Löschen', 'trash', () => {
+        if (remove_question && !confirm(remove_question)) return;
+        remove().then(ok => ok ? done() : flash(remove_button, false));
+    }, true);
+    if (remove_hint) remove_button.insertAdjacentHTML('beforeend', `<span class="menu-hint">${remove_hint}</span>`);
+
+    editor.append(button(back_label, 'back', done), Object.assign(document.createElement('div'), {className: 'menu-separator'}),
+        name, swatches, message, ...extra.map(entry => button(entry.label, entry.icon, entry.action)), remove_button);
+    return editor;
 }
 
 // Knopf am Zeilenende, öffnet beim Klick das Menü; Rechtsklick auf die Zeile ebenso
