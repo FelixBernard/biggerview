@@ -1,6 +1,6 @@
 import sql.sql as sql
 from api import api
-from api.helpers import ok, err, login_required, json_body, read_int, BadInput
+from api.helpers import ok, err, login_required, json_body, read_int, read_ids, BadInput
 
 # Tabelle, die die Flags eines Bereichs mit den Einträgen verbindet
 LINK_TABLES = {"day": "diary_flag", "food": "food_flag"}
@@ -19,10 +19,7 @@ def read_name(data:dict) -> str:
     return name
 
 def read_flag_ids(data:dict) -> list:
-    try:
-        return sorted({int(flag_id) for flag_id in data.get("flag_ids") or []})
-    except (TypeError, ValueError):
-        raise BadInput("flag_ids: ungültige Liste")
+    return read_ids(data, "flag_ids")
 
 def check_flags(user_id:int, scope:str, flag_ids:list):
     """Alle Flags müssen dem Nutzer gehören und zum Bereich passen."""

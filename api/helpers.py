@@ -54,6 +54,14 @@ def read_int(data:dict, key:str) -> int:
         raise BadInput(f"{key} fehlt")
 
 
+def read_ids(data:dict, key:str) -> list:
+    """Liste von ids ohne Doppelte, sortiert."""
+    try:
+        return sorted({int(item) for item in data.get(key) or []})
+    except (TypeError, ValueError):
+        raise BadInput(f"{key}: ungültige Liste")
+
+
 def parse_fields(data:dict, fields:dict) -> dict:
     """Wandelt Formularwerte in DB-Werte um, leere Felder werden NULL.
     fields: Feldname -> "time" | "text" | "bool" | "float" | "int" | (min, max)"""

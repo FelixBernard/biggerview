@@ -578,10 +578,16 @@ tr:hover .flag-empty, .flag-button:hover .flag-empty {
     min-width: 0;
 }
 
-.skill-name span:first-child {
+.skill-name a {
     overflow: hidden;
+    color: inherit;
+    text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.skill-name a:hover {
+    text-decoration: underline;
 }
 
 .skill-name .muted {

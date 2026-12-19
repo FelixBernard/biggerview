@@ -94,3 +94,5 @@ templates/main/parts/  Bausteine für mehrere Seiten
 Flags gibt es für Diary-Tage (`scope = 'day'`) und Mahlzeiten (`scope = 'food'`), verknüpft über `diary_flag` und `food_flag`. Die Analyse nimmt jedes Flag, das mindestens dreimal vorkommt, als eigenen Wert.
 
 Skills (`skill`) bekommen in `skill_log` pro Tag einen Eintrag mit 1 bis 3 Punkten. Das Level kommt aus der Summe der Punkte: von Level n auf n+1 braucht man 5·n Punkte (`skill_level` in `static/js/lib/skills.js`). Archivierte Skills behalten ihre Einträge, tauchen aber beim Eintragen nicht mehr auf.
+
+Über `skill_link` zählt ein Skill für andere mit, z.B. Algorithmen für Programmieren und Uni. Ein Skill bekommt die Punkte aller Skills dazu, die für ihn zählen, ohne Obergrenze pro Tag (`CONTRIB` in `api/skills.py`). Es gibt nur eine Ebene: Ein Skill, für den andere zählen, kann selbst für keinen zählen. Notizen zu einem Skill stehen in `skill_note`, angezeigt auf `/skills/<id>`.

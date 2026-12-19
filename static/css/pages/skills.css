@@ -111,6 +111,15 @@
     white-space: nowrap;
 }
 
+.skill-card-header .card-title a, .back-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.skill-card-header .card-title a:hover, .back-link:hover {
+    text-decoration: underline;
+}
+
 .skill-card-header .picker-more {
     margin-left: auto;
 }
@@ -147,10 +156,124 @@
     border-radius: inherit;
 }
 
-.skill-facts .stale {
+.skill-facts .stale, .stat .stale {
     color: #d28e05;
+}
+
+/* wofür ein Skill mitzählt, welche für ihn zählen */
+.skill-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+}
+
+.skill-links:empty {
+    display: none;
+}
+
+a.flag {
+    text-decoration: none;
+}
+
+a.flag:hover {
+    border-color: var(--flag);
 }
 
 .skill-card .heatmap {
     margin-top: 0.3rem;
+}
+
+/* Seite eines Skills */
+
+.back-link {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.skill-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.3rem 0 0.5rem;
+}
+
+.skill-title .skill-dot {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+.stat .level-bar {
+    margin-top: 0.2rem;
+}
+
+.stat .muted:last-child {
+    font-size: 0.8rem;
+}
+
+.skill-detail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+@media (max-width: 900px) {
+    .skill-detail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.note-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.note-form textarea {
+    flex-basis: 100%;
+    resize: vertical;
+}
+
+.note {
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.note-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+}
+
+.note-text {
+    display: block;
+    width: calc(100% + 0.8rem);
+    padding: 0.3rem 0.4rem;
+    margin: 0 -0.4rem;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    color: var(--foreground);
+    font: inherit;
+    line-height: 1.5;
+    resize: none;
+}
+
+.note-text:hover {
+    border-color: var(--border);
+}
+
+.note-text:focus {
+    outline: none;
+    background-color: var(--input);
+    border-color: color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+.skill-history {
+    max-height: 34rem;
+    overflow-y: auto;
 }
