@@ -21,6 +21,19 @@ function format_date(iso, with_year = true) {
     return new Date(iso + 'T12:00').toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit', ...(with_year && {year: 'numeric'})});
 }
 
+// iso in UTC as the API sends it ("2026-12-19T17:05:00Z"), shown in local time
+function format_datetime(iso) {
+    return iso ? new Date(iso).toLocaleString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '-';
+}
+
+// "Firefox auf Windows" from the user agent, enough to recognise the own devices
+function describe_device(user_agent) {
+    const find = list => list.find(([pattern]) => pattern.test(user_agent ?? ''))?.[1];
+    const browser = find([[/Edg\//, 'Edge'], [/OPR\//, 'Opera'], [/Firefox\/|FxiOS/, 'Firefox'], [/Chrome\/|CriOS/, 'Chrome'], [/Safari\//, 'Safari']]);
+    const system = find([[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Mac OS X/, 'Mac'], [/Linux/, 'Linux']]);
+    return [browser, system].filter(Boolean).join(' auf ') || user_agent || 'Unbekannt';
+}
+
 // briefly outline in green or red
 function flash(element, ok) {
     const name = ok ? 'saved' : 'failed';

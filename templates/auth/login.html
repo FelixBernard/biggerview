@@ -12,6 +12,7 @@
     <link rel="icon" href="{{ url_for('static', filename='img/main.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <script src="{{ url_for('static', filename='js/lib/common.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/auth/login.js') }}" defer></script>
 </head>
 <body>
@@ -20,14 +21,25 @@
         <div class="card-header">
             <div>
                 <h1 class="card-title">Login</h1>
-                <p class="card-description">Gib deine E-Mail und dein Passwort ein, um dich einzuloggen.</p>
+                <p class="card-description" id="login-description">Gib deine E-Mail und dein Passwort ein, um dich einzuloggen.</p>
             </div>
         </div>
-        <form method="post" action="/api/login">
-            <input id="textbox_e-mail" class="track-input" type="email" name="email" placeholder="E-Mail" required>
-            <input id="textbox_password" class="track-input" type="password" name="password" placeholder="Passwort" required>
-            <button class="button" type="submit" id="login-button">Einloggen</button>
+        <form id="password-form">
+            <input class="track-input" type="email" name="email" placeholder="E-Mail" autocomplete="username" required autofocus>
+            <input class="track-input" type="password" name="password" placeholder="Passwort" autocomplete="current-password" required>
+            <button class="button" type="submit">Einloggen</button>
         </form>
+        <div class="totp-setup" id="totp-setup" hidden>
+            <div class="qr" id="totp-qr"></div>
+            <p class="muted">Auf diesem Gerät: <a id="totp-link">in der App öffnen</a> oder den Schlüssel von Hand eintragen.</p>
+            <code class="secret" id="totp-secret"></code>
+        </div>
+        <form id="totp-form" hidden>
+            <input class="track-input" name="code" placeholder="Code aus der App" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+            <button class="button" type="submit">Bestätigen</button>
+            <button class="button outline" type="button" id="back">Zurück</button>
+        </form>
+        <p class="form-message" id="login-message"></p>
     </div>
 
 </body>

@@ -1,39 +1,25 @@
 from sql.sql import init_query
 
 '''
-Essential
+Accounts
+account.id is the user_id of all entries, role is 'member' or 'admin'. Admins also log in with a code from an
+authenticator app: totp_secret is its key, totp_step the time step of the last code used, NULL until it is set up.
+account_session stores sha256 of the cookie token. pending: the password was right, the code is still missing.
+auth_log has the logins and failed attempts, too many failed ones block further tries for a while (scripts/auth.py).
 '''
 
-def create_system_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS bvsystem (adminkey text, salt text, adminprefix text)")
+def create_account_table():
+    init_query("CREATE TABLE IF NOT EXISTS account (id int not null Auto_increment, email varchar(254) not null, password text not null, role varchar(10) not null default 'member', totp_secret varchar(64), totp_step bigint, created DATETIME, last_login DATETIME, PRIMARY KEY (id), UNIQUE (email))")
 
-def create_general_user_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS user (email VARCHAR(254), password text, PRIMARY KEY (email))")
+def create_account_session_table():
+    init_query("CREATE TABLE IF NOT EXISTS account_session (id int not null Auto_increment, token_hash char(64) not null, account_id int not null, pending bool not null default false, created DATETIME, last_seen DATETIME, expires DATETIME, ip varchar(45), user_agent varchar(255), PRIMARY KEY (id), UNIQUE (token_hash), INDEX (account_id))")
 
-def create_general_rank_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS userrank (id int, rank text)")
+def create_auth_log_table():
+    init_query("CREATE TABLE IF NOT EXISTS auth_log (id int not null Auto_increment, time DATETIME, event varchar(20), account_id int, email varchar(254), ip varchar(45), user_agent varchar(255), PRIMARY KEY (id), INDEX (time))")
 
-def create_general_client_session_id_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS clientsession (id int not null Auto_increment, session_id text, ip text, time_stemp text, useragent text, PRIMARY KEY (id))")
-
-def create_general_client_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS client (id int not null Auto_increment, ip text, time_stemp text, PRIMARY KEY (id))")
-
-def create_general_member_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS member (id int not null Auto_increment, email text, ip text, entry_date text, first_name text, last_name text, street text, house_number text, town text, town_number text, country text, PRIMARY KEY (id))")
-
-def create_general_member_session_id_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS membersession (id int, session_id text, ip text, time_stemp text)")
-
-def create_general_admin_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS admin (id int not null Auto_increment, email text, ip text, entry_date text, name text, second_name text, PRIMARY KEY (id))")
-
-def create_general_admin_session_id_table() -> bool:
-    init_query("CREATE TABLE IF NOT EXISTS adminsession (id int, session_id text, time_stemp	text)")
-
-def create_general_admin_key_table():
-    init_query("CREATE TABLE IF NOT EXISTS adminveri (id int, veri text, active bool, time_stemp	text)")
-
+'''
+Diary
+'''
 
 def create_diary_table():
     init_query("CREATE TABLE IF NOT EXISTS diary (user_id int, date DATE, diarytext text, PRIMARY KEY (user_id, date))")
@@ -89,9 +75,6 @@ def create_skill_note_table():
 System
 '''
 
-def create_blocked_ip_table():
-    init_query("CREATE TABLE IF NOT EXISTS blockedip (id int not null Auto_increment, ip text, time_stemp text, PRIMARY KEY (id))")
-
 def create_log_table():
     init_query("CREATE TABLE IF NOT EXISTS log (time text, kind text, status text, massage text)")
 
@@ -102,14 +85,9 @@ def create_requestlog_table():
     init_query("CREATE TABLE IF NOT EXISTS requestlog (time text,  kind text, status text, ip text, useragent text, path text)")
 
 def create_all():
-    create_system_table()
-
-    create_general_user_table()
-    create_general_member_table()
-    create_general_member_session_id_table()
-    create_general_admin_table()
-    create_general_admin_session_id_table()
-    create_general_admin_key_table()
+    create_account_table()
+    create_account_session_table()
+    create_auth_log_table()
 
     create_diary_table()
     create_night_table()
@@ -123,7 +101,6 @@ def create_all():
     create_skill_link_table()
     create_skill_note_table()
 
-    create_blocked_ip_table()
     create_log_table()
     create_errlog_table()
     create_requestlog_table()
