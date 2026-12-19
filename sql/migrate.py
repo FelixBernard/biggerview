@@ -138,15 +138,18 @@ def accounts():
     for column in ["adminkey", "adminprefix"]:
         if has_column("bvsystem", column):
             init_query(f"ALTER TABLE bvsystem DROP COLUMN {column}")
-    # blockedip was never written
-    if has_table("blockedip"):
-        rows, err = universel_db_query("SELECT COUNT(*) AS n FROM blockedip", False)
-        if not err and rows[0]["n"] == 0:
-            init_query("DROP TABLE blockedip")
+
+
+def unused_tables():
+    """blockedip, errlog and requestlog were never written, log only had the visits of /login and /log, auth_log replaces it"""
+    for table in ["blockedip", "errlog", "requestlog", "log"]:
+        if has_table(table):
+            init_query(f"DROP TABLE {table}")
 
 
 def migrate():
     accounts()
+    unused_tables()
     text_to_flags("food", "tags", "food", "SELECT id, user_id, tags FROM food WHERE tags IS NOT NULL AND tags != ''",
         "INSERT IGNORE INTO food_flag (food_id, flag_id) VALUES (%s, %s)", lambda row, flag_id: (row["id"], flag_id))
     text_to_flags("diary", "flags", "day", "SELECT user_id, date, flags FROM diary WHERE flags IS NOT NULL AND flags != ''",

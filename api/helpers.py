@@ -28,12 +28,13 @@ def login_required(route):
     return wrapper
 
 def admin_required(route):
+    """Like login_required, but 404 for everyone except admins."""
     @wraps(route)
     def wrapper(*args, **kwargs):
         user = current_user()
         if user is None or user.role != 'admin':
             abort(404)
-        return route(*args, **kwargs)
+        return route(user, *args, **kwargs)
     return wrapper
 
 
@@ -102,6 +103,10 @@ def to_json_value(value):
     if hasattr(value, "isoformat"):
         return value.isoformat()
     return value
+
+def to_utc(value):
+    """DATETIME columns in UTC, for format_datetime in static/js/lib/common.js"""
+    return value.strftime("%Y-%m-%dT%H:%M:%SZ") if value else None
 
 def to_json_rows(rows:list) -> list:
     return [{key: to_json_value(value) for key, value in row.items()} for row in rows]

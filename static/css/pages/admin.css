@@ -1,0 +1,8 @@
+.password-notice {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+}
+
+.event-failed {
+    color: var(--danger);
+}

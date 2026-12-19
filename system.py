@@ -84,7 +84,6 @@ if __name__ == '__main__':
         'new admin': lambda: new_account('admin'),
         'new member': lambda: new_account('member'),
         'query': sql_query,
-        'reqestlog': lambda: print(sql.universel_db_query("SELECT DATE_FORMAT(STR_TO_DATE(time, '%Y-%m-%d %H:%i:%s.%f'), '%Y-%m-%d %H:00:00') AS hour, COUNT(*) AS request_count FROM requestlog WHERE STR_TO_DATE(time, '%Y-%m-%d %H:%i:%s.%f') >= DATE_SUB(NOW(), INTERVAL 7 DAY) GROUP BY hour ORDER BY hour")),
         'add diary entry': add_diary_entry
     }
     while ((i := input('Action (quit to exit): ')) != 'quit'):

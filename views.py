@@ -1,9 +1,6 @@
 import flask
-from datetime import datetime, timezone
-from flask import request, render_template, send_from_directory, abort, redirect, url_for
+from flask import render_template, abort, redirect, url_for
 from scripts.auth import current_user
-from scripts.func import generate_confirmation_code
-from sql.sql import insert_log
 
 views = flask.Blueprint(__name__, "views")
 
@@ -14,12 +11,6 @@ def page(template:str):
         return redirect(url_for("views.login"))
     return render_template(template, user=user)
 
-def admin_page(template:str):
-    """Answers 404 to everyone but admins, so the page does not show that it exists."""
-    user = current_user()
-    if user is None or user.role != "admin":
-        abort(404)
-    return render_template(template, user=user)
 
 @views.route("/")
 def main():
@@ -61,22 +52,11 @@ def login():
 
 @views.route("/admin")
 def admin():
-    return admin_page("admin/admin.html")
-
-@views.route("/log")
-def secret():
-    code = generate_confirmation_code(10)
-    insert_log(time=datetime.now(timezone.utc), kind="INFO", status="precheck", mas="secret page accessed {ip: " + request.access_route[0] + ", cf-ip: " + str(request.headers.get('Cf-Connecting-Ip')) + "}, code: " + code)
-    response = admin_page("admin/log.html")
-    insert_log(time=datetime.now(timezone.utc), kind="INFO", status="passed", mas="secret page accessed {ip: " + request.access_route[0] + ", cf-ip: " + str(request.headers.get('Cf-Connecting-Ip')) + "} as admin with code: " + code)
-    return response
-
-@views.route("/static/js/admin/<path>")
-def admin_route(path):
+    """Answers 404 to everyone but admins, so the page does not show that it exists."""
     user = current_user()
     if user is None or user.role != "admin":
         abort(404)
-    return send_from_directory('static/js/admin', path)
+    return render_template("admin/admin.html", user=user)
 
 @views.route('/<path:path>')
 def catch_all(path):
