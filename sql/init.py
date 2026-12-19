@@ -75,15 +75,6 @@ def create_skill_note_table():
 System
 '''
 
-def create_log_table():
-    init_query("CREATE TABLE IF NOT EXISTS log (time text, kind text, status text, massage text)")
-
-def create_errlog_table():
-    init_query("CREATE TABLE IF NOT EXISTS errlog (time text, kind text, status text, massage text)")
-
-def create_requestlog_table():
-    init_query("CREATE TABLE IF NOT EXISTS requestlog (time text,  kind text, status text, ip text, useragent text, path text)")
-
 def create_all():
     create_account_table()
     create_account_session_table()
@@ -100,7 +91,3 @@ def create_all():
     create_skill_log_table()
     create_skill_link_table()
     create_skill_note_table()
-
-    create_log_table()
-    create_errlog_table()
-    create_requestlog_table()

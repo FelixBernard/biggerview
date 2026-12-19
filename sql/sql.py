@@ -6,13 +6,6 @@ def insert_diary(user_id, date, diarytext) -> bool:
     return init_query("INSERT INTO diary (user_id, date, diarytext) VALUES (%s, %s, %s)", (user_id, date, diarytext))
 
 
-def insert_log(time, kind, status, mas):
-    return init_query("INSERT INTO log VALUES (%s, %s, %s, %s)", (time, kind, status, mas))
-
-def insert_request_log(time, kind, status, ip, path):
-    return init_query("INSERT INTO requestlog (time, kind, status, ip, path) VALUES (%s, %s, %s, %s, %s)", (time, kind, status, ip, path))
-
-
 ACCOUNT_COLUMNS = "id, email, password, role, totp_secret, totp_step, created, last_login"
 
 def get_account(id:int):
@@ -24,13 +17,23 @@ def get_account_by_email(email:str):
     return None if err or not rows else rows[0]
 
 
-def return_show_all(rank:str, limit:int, offset:int, addition:str="") -> list:
-    # rank = rank.replace('_session', '')
-    # rank = rank.replace('_key', '')
-    foo, err = universel_db_query(f"SELECT * FROM {rank} {addition} LIMIT {limit} OFFSET {offset} ")
-    if err or len(foo) == 0:
-        return [], True
-    return foo, False
+def delete_account(id:int):
+    """The account with all its entries, in one transaction. Returns False or the error as text."""
+    return run_queries([
+        ("DELETE FROM food_flag WHERE food_id IN (SELECT id FROM food WHERE user_id = %s)", (id,)),
+        ("DELETE FROM food WHERE user_id = %s", (id,)),
+        ("DELETE FROM diary_flag WHERE user_id = %s", (id,)),
+        ("DELETE FROM diary WHERE user_id = %s", (id,)),
+        ("DELETE FROM flag WHERE user_id = %s", (id,)),
+        ("DELETE FROM night WHERE user_id = %s", (id,)),
+        ("DELETE FROM day WHERE user_id = %s", (id,)),
+        ("DELETE FROM skill_log WHERE skill_id IN (SELECT id FROM skill WHERE user_id = %s)", (id,)),
+        ("DELETE FROM skill_note WHERE skill_id IN (SELECT id FROM skill WHERE user_id = %s)", (id,)),
+        ("DELETE FROM skill_link WHERE skill_id IN (SELECT id FROM skill WHERE user_id = %s)", (id,)),
+        ("DELETE FROM skill WHERE user_id = %s", (id,)),
+        ("DELETE FROM account_session WHERE account_id = %s", (id,)),
+        ("DELETE FROM account WHERE id = %s", (id,)),
+    ])
 
 
 def get_flag(user_id:int, scope:str, name:str):

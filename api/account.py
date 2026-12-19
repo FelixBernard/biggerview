@@ -1,10 +1,7 @@
 import sql.sql as sql
 from scripts import auth
 from api import api
-from api.helpers import ok, err, login_required, json_body, read_int
-
-def to_utc(value):
-    return value.strftime("%Y-%m-%dT%H:%M:%SZ") if value else None
+from api.helpers import ok, err, login_required, json_body, read_int, to_utc
 
 @api.route("account", methods=['POST'])
 @login_required

@@ -90,7 +90,7 @@ On first start the tables are created and the admin `admin@admin.com` is set up,
 
 ## Accounts
 
-There are members and admins. Admins log in with a code from an authenticator app as well. With Docker put `docker compose -f docker_compose.yml exec web` in front of these:
+There are members and admins. Admins log in with a code from an authenticator app as well and manage the accounts on `/admin`: create them, change the role, reset the password or the app, log out devices, delete an account with all its entries. With Docker put `docker compose -f docker_compose.yml exec web` in front of these:
 
 ```
 python3 system_setup.py set_password    # new password, logs out all devices of the account
