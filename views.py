@@ -4,7 +4,7 @@ from flask import request, render_template, make_response, send_from_directory, 
 from scripts.user_setup import set_up_user
 from scripts.func import generate_confirmation_code
 from config import Config
-from sql.sql import insert_log
+from sql.sql import insert_log, delete_user_session
 from user.user import Admin
 
 views = flask.Blueprint(__name__, "views")
@@ -50,6 +50,16 @@ def login():
     insert_log(time=datetime.now(timezone.utc), kind="INFO", status="precheck", mas="login secret page accessed {ip: " + request.access_route[0] + ", cf-ip: " + str(request.headers.get('Cf-Connecting-Ip')) + "}")
     tmp_user, response = set_up_user(request, make_response(""))
     response.set_data(render_template("auth/login.html", user=tmp_user))
+    return response
+
+@views.route("/logout")
+def logout():
+    tmp_user, _ = set_up_user(request, make_response(""))
+    if tmp_user.rank != "client":
+        delete_user_session(tmp_user.rank, request.cookies.get("bv_user"))
+    response = redirect(url_for("views.login"))
+    for name in ("bv_user", "isauth", Config.ADMIN_KEY):
+        response.delete_cookie(name)
     return response
 
 @views.route("/admin")

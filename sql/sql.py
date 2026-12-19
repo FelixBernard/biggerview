@@ -122,10 +122,9 @@ def return_show_all(rank:str, limit:int, offset:int, addition:str="") -> list:
         return [], True
     return foo, False
     
-def delete_user_session(rank, session_id, key=None) -> None:
+# der Admin-Schlüssel in adminveri bleibt: er wird nur beim Anlegen des Admins erzeugt, ohne ihn klappt kein Login mehr
+def delete_user_session(rank, session_id) -> None:
     insert_query(f"DELETE FROM {rank}session WHERE session_id = %s", (session_id,))
-    if rank == 'admin':
-        insert_query("DELETE FROM adminveri WHERE veri = %s", (key,))
 
 def delete_user(rank, id) -> None:
     insert_query(f"DELETE FROM {rank} WHERE id = %s", (id,))

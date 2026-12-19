@@ -24,6 +24,7 @@
             {% endfor %}
             <span class="nav-spacer"></span>
             <a class="nav-link{% if request.path == '/profile' %} active{% endif %}" href="/profile">Profile</a>
+            <a class="nav-link" href="/logout">Logout</a>
         </nav>
         <main class="page">
         {% block content %} {% endblock %}
