@@ -18,7 +18,7 @@ def food_rows(where:str, parameters:tuple, order:str="f.time"):
     rows, error = sql.universel_db_query(f"""
         SELECT f.id, f.date, f.time, f.food, f.size, GROUP_CONCAT(ff.flag_id) AS flag_ids
         FROM food f LEFT JOIN food_flag ff ON ff.food_id = f.id
-        WHERE {where} GROUP BY f.id ORDER BY {order}
+        WHERE {where} GROUP BY f.id ORDER BY {order}, f.id
     """, False, parameters)
     return (None, error) if error else (to_json_rows(split_ids(rows)), False)
 

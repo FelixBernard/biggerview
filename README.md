@@ -27,7 +27,7 @@ git clone https://github.com/FelixBernard/biggerview.git
 cd biggerview
 ```
 
-Put your own passwords into a `.env` next to `docker_compose.yml` before the first start. MySQL only reads them when it creates the database, later changes in `.env` do not change the database passwords.
+Put your own passwords into a `.env` next to `docker_compose.yml` before the first start. MariaDB only reads them when it creates the database, later changes in `.env` do not change the database passwords.
 
 ```
 DB_PASSWORD=...
@@ -41,29 +41,44 @@ docker compose -f docker_compose.yml exec web python3 system_setup.py set_passwo
 
 The second command asks for an email and a new password. Run it for `admin@admin.com` right after the first start, otherwise anyone can log in with `admin`.
 
-The app listens on port 3298, MySQL only on 127.0.0.1:3307. For HTTPS put a reverse proxy (Caddy, nginx) in front of port 3298.
+The app listens on port 3298, MariaDB only on 127.0.0.1:3307. For HTTPS put a reverse proxy (Caddy, nginx) in front of port 3298.
 
 ### Updating
 
 ```
-docker compose -f docker_compose.yml exec -T db sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" biggerview' > backup-$(date +%F).sql
+docker compose -f docker_compose.yml exec -T db sh -c 'mariadb-dump -u root -p"$MARIADB_ROOT_PASSWORD" biggerview' > backup-$(date +%F).sql
 git pull
 docker compose -f docker_compose.yml up -d --build
 ```
 
-The data is in the `mysql_data` volume and survives rebuilds and `docker compose down`, only `down -v` deletes it. Changes to the tables run on start (`sql/migrate.py`).
+The data is in the `mariadb_data` volume and survives rebuilds and `docker compose down`, only `down -v` deletes it. Changes to the tables run on start (`sql/migrate.py`).
 
 Restoring a backup:
 
 ```
-docker compose -f docker_compose.yml exec -T db sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" biggerview' < backup-2026-01-01.sql
+docker compose -f docker_compose.yml exec -T db sh -c 'mariadb -u root -p"$MARIADB_ROOT_PASSWORD" biggerview' < backup-2026-01-01.sql
 ```
 
-## Already got a MYSQL DB
+### From MySQL to MariaDB
+
+Older versions used MySQL 8.0. MariaDB needs about a quarter of the RAM, but cannot open the old `mysql_data` volume, so the data moves over with a dump. Logins stay valid.
+
+```
+docker compose -f docker_compose.yml exec -T db sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" biggerview' > mysql-backup.sql
+docker compose -f docker_compose.yml down
+git pull
+docker compose -f docker_compose.yml up -d --wait db
+docker compose -f docker_compose.yml exec -T db sh -c 'mariadb -u root -p"$MARIADB_ROOT_PASSWORD" biggerview' < mysql-backup.sql
+docker compose -f docker_compose.yml up -d --build
+```
+
+The old volume stays until you delete it with `docker volume rm biggerview_mysql_data`.
+
+## Already got a MySQL or MariaDB DB
 
 With docker take the docker_compose_example_without_db (!) file again, activate auth_with_password
 
-## Already got a MYSQL DB and not Docker
+## Already got a MySQL or MariaDB DB and not Docker
 
 1. take this repo code
 2. make a venv and `pip install -r requirements.txt`
