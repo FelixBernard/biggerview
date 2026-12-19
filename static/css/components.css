@@ -6,19 +6,20 @@
     gap: 0.4rem;
     width: fit-content;
     padding: 0.55rem 1rem;
-    background-color: var(--primary);
-    color: white;
-    border: 1px solid transparent;
+    background-color: color-mix(in srgb, var(--primary) 26%, transparent);
+    background-image: var(--sheen);
+    color: #dbeafe;
+    border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
     border-radius: calc(var(--radius) - 0.1rem);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    transition: filter 0.15s, transform 0.1s, box-shadow 0.5s;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: background-color 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.5s;
 }
 
 .button:hover {
-    filter: brightness(1.08);
+    background-color: color-mix(in srgb, var(--primary) 34%, transparent);
 }
 
 .button:active {
@@ -26,16 +27,15 @@
 }
 
 .button.outline {
-    background-color: transparent;
+    background-color: rgba(255, 255, 255, 0.03);
     color: var(--foreground);
     border-color: var(--border);
-    box-shadow: none;
+    box-shadow: inset 0 1px 0 var(--highlight);
 }
 
 .button.outline:hover {
     background-color: var(--surface-hover);
     border-color: var(--border-strong);
-    filter: none;
 }
 
 .button.icon {
@@ -51,7 +51,6 @@
 .button:disabled {
     opacity: 0.4;
     cursor: default;
-    filter: none;
     transform: none;
 }
 
@@ -194,9 +193,10 @@ tr:hover .row-handle button, .row-handle button:focus-visible {
     min-width: 12rem;
     padding: 0.3rem;
     background-color: var(--popover);
-    border: 1px solid var(--border);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: var(--radius);
-    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.8);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+    backdrop-filter: var(--glass-blur);
 }
 
 .menu-item {
@@ -516,8 +516,9 @@ tr:hover .flag-empty, .flag-button:hover .flag-empty {
 }
 
 .segmented button.active {
-    background-color: var(--surface-hover);
-    border-color: var(--border-strong);
+    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 1px 3px rgba(0, 0, 0, 0.4);
     color: var(--foreground);
 }
 
