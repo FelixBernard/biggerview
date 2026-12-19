@@ -2,6 +2,7 @@
 {% block head %}
     <script src="{{ url_for('static', filename='js/lib/flags.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/lib/food.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/lib/skills.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/pages/today.js') }}" defer></script>
 {% endblock %}
 {% block content %}
@@ -75,6 +76,16 @@
         </div>
         {% include "main/parts/food_entry.html" %}
         <div class="table-wrapper"><table id="food-table"></table></div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Skills</h2>
+                <p class="card-description">Woran hast du gearbeitet? Verlauf und Level auf der <a href="/skills">Skills-Seite</a>.</p>
+            </div>
+        </div>
+        <div class="skill-day" id="skill-day"></div>
     </section>
 </div>
 
