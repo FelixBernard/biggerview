@@ -1,5 +1,6 @@
 import flask
-from flask import render_template, abort, redirect, url_for
+from flask import request, render_template, abort, redirect, url_for
+from scripts import auth
 from scripts.auth import current_user
 
 views = flask.Blueprint(__name__, "views")
@@ -49,6 +50,17 @@ def login():
     if current_user() is not None:
         return redirect(url_for("views.main"))
     return render_template("auth/login.html")
+
+@views.route("/logout")
+def logout():
+    token = request.cookies.get(auth.COOKIE)
+    session = auth.find_session(token)
+    if session:
+        auth.log_event("logout", session["email"], session["account_id"])
+    auth.delete_session(token)
+    response = redirect(url_for("views.login"))
+    auth.clear_cookie(response)
+    return response
 
 @views.route("/admin")
 def admin():

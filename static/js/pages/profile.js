@@ -47,7 +47,7 @@ password_form.addEventListener('submit', event => {
 });
 
 function logout() {
-    post('/api/logout').then(data => window.location.replace(data.body.massage.url));
+    window.location.href = '/logout';
 }
 
 document.getElementById('logout').addEventListener('click', logout);

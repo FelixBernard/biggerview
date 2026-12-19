@@ -25,6 +25,7 @@
             <span class="nav-spacer"></span>
             {% if user.role == "admin" %}<a class="nav-link{% if request.path == '/admin' %} active{% endif %}" href="/admin">Admin</a>{% endif %}
             <a class="nav-link{% if request.path == '/profile' %} active{% endif %}" href="/profile">Profile</a>
+            <a class="nav-link" href="/logout">Logout</a>
         </nav>
         <main class="page">
         {% block content %} {% endblock %}
