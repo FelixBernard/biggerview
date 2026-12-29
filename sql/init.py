@@ -54,13 +54,14 @@ def create_food_flag_table():
 
 '''
 Skills
+skill: position is the place in the day list, NULL until the list was sorted
 skill_log: one entry per skill and day, points 1 to 3 ("etwas", "normal", "viel")
 skill_link: skill_id counts for parent_id, only one level: a parent counts for no other skill
 skill_note: notes on a skill
 '''
 
 def create_skill_table():
-    init_query("CREATE TABLE IF NOT EXISTS skill (id int not null Auto_increment, user_id int, name varchar(60), color int, archived bool NOT NULL DEFAULT false, PRIMARY KEY (id), UNIQUE (user_id, name))")
+    init_query("CREATE TABLE IF NOT EXISTS skill (id int not null Auto_increment, user_id int, name varchar(60), color int, archived bool NOT NULL DEFAULT false, position int, PRIMARY KEY (id), UNIQUE (user_id, name))")
 
 def create_skill_log_table():
     init_query("CREATE TABLE IF NOT EXISTS skill_log (skill_id int, date DATE, points int, note text, PRIMARY KEY (skill_id, date))")

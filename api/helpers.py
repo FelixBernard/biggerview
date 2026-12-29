@@ -56,9 +56,9 @@ def read_int(data:dict, key:str) -> int:
 
 
 def read_ids(data:dict, key:str) -> list:
-    """Sorted list of ids without duplicates."""
+    """List of ids without duplicates, in the order they were sent."""
     try:
-        return sorted({int(item) for item in data.get(key) or []})
+        return list(dict.fromkeys(int(item) for item in data.get(key) or []))
     except (TypeError, ValueError):
         raise BadInput(f"{key}: ungültige Liste")
 
