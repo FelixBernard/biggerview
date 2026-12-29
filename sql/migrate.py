@@ -160,6 +160,8 @@ def migrate():
             init_query(f"ALTER TABLE diary DROP COLUMN {column}")
     # only after the flags are converted, merging keeps only the text
     diary_primary_key()
+    if not has_column("skill", "position"):
+        init_query("ALTER TABLE skill ADD COLUMN position int")
     # skills (user_id, skilltext, score) was never used, skill and skill_log replace it
     if has_table("skills"):
         rows, err = universel_db_query("SELECT COUNT(*) AS n FROM skills", False)

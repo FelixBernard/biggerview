@@ -115,11 +115,20 @@ def skills_day(user):
         SELECT s.id, s.name, s.color, d.points, d.note, {PARENT_IDS},
             (SELECT COALESCE(SUM(points), 0) FROM contrib WHERE owner = s.id) AS xp
         FROM skill s LEFT JOIN skill_log d ON d.skill_id = s.id AND d.date = %s
-        WHERE s.user_id = %s AND (NOT s.archived OR d.points IS NOT NULL) ORDER BY s.name
+        WHERE s.user_id = %s AND (NOT s.archived OR d.points IS NOT NULL) ORDER BY s.position IS NULL, s.position, s.name
     """, (date, user.id))
     for row in rows:
         row["xp"] = int(row["xp"])
     return ok({"skills": split_ids(rows, "parent_ids")})
+
+@api.route("skills/order", methods=['POST'])
+@login_required
+def skills_order(user):
+    """Saves the order of the skills in the day list. ids: from top to bottom"""
+    if sql.run_queries([("UPDATE skill SET position = %s WHERE id = %s AND user_id = %s", (position, skill_id, user.id))
+            for position, skill_id in enumerate(read_ids(json_body(), "ids"))]):
+        return err()
+    return ok()
 
 @api.route("skills/log", methods=['POST'])
 @login_required

@@ -132,13 +132,64 @@ function show_skill_day(container, date, on_change = () => {}, empty = 'Noch kei
     .catch(error => console.error('Error:', error));
 }
 
+// drag a row by its dot to sort the list
+function drag_handle(dot, row) {
+    const order = () => [...row.parentNode.children].map(other => other.skill_id);
+    // border between two rows, measured from dot to dot
+    const border = (upper, lower) => (dot_top(upper) + dot_top(lower)) / 2;
+    const dot_top = (other) => other.querySelector('.skill-dot').getBoundingClientRect().top;
+    let before = [];
+    let y = null;   // of the pointer, null when not dragging
+
+    // moves the other rows, moving row itself would end the pointer capture
+    const sort = () => {
+        while (row.previousElementSibling && y < border(row.previousElementSibling, row)) row.after(row.previousElementSibling);
+        while (row.nextElementSibling && y > border(row, row.nextElementSibling)) row.before(row.nextElementSibling);
+    };
+    // on the phone the list is longer than the screen
+    const scroll = () => {
+        if (y === null) return;
+        if (y < 110 && row.previousElementSibling) scrollBy(0, -6);
+        if (y > innerHeight - 80 && row.nextElementSibling) scrollBy(0, 6);
+        sort();
+        requestAnimationFrame(scroll);
+    };
+
+    dot.classList.add('drag-handle');
+    dot.title = 'Ziehen zum Sortieren';
+    dot.onpointerdown = (event) => {
+        if (event.button) return;
+        dot.setPointerCapture(event.pointerId);
+        row.classList.add('dragging');
+        before = order();
+        y = event.clientY;
+        scroll();
+    };
+    dot.onpointermove = (event) => {
+        if (y === null) return;
+        y = event.clientY;
+        sort();
+    };
+    dot.onlostpointercapture = () => {
+        y = null;
+        row.classList.remove('dragging');
+        const ids = order();
+        if (ids.join() === before.join()) return;
+        post('/api/skills/order', {ids})
+        .then(data => flash(row, data.body.status === 'ok'))
+        .catch(() => flash(row, false));
+    };
+}
+
 function skill_row(skill, date, on_change, add_to_parents) {
-    const row = Object.assign(document.createElement('div'), {className: 'skill-row'});
+    const row = Object.assign(document.createElement('div'), {className: 'skill-row', skill_id: skill.id});
     const name = Object.assign(document.createElement('div'), {className: 'skill-name'});
     const text = document.createElement('div');
     const level = Object.assign(document.createElement('span'), {className: 'muted'});
     text.append(Object.assign(document.createElement('a'), {href: `/skills/${skill.id}`, textContent: skill.name}), level);
-    name.append(skill_dot(skill), text);
+    const dot = skill_dot(skill);
+    drag_handle(dot, row);
+    name.append(dot, text);
 
     const segmented = Object.assign(document.createElement('div'), {className: 'segmented'});
     const buttons = Object.entries(SKILL_POINTS).map(([value, label]) => Object.assign(document.createElement('button'), {type: 'button', value, textContent: label}));

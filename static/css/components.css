@@ -682,6 +682,34 @@ tr:hover .flag-empty, .flag-button:hover .flag-empty {
     border-radius: 50%;
 }
 
+.drag-handle {
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* larger area to grab the small dot */
+.drag-handle::after {
+    content: '';
+    position: absolute;
+    inset: -1rem -0.5rem -1rem -1rem;
+}
+
+.drag-handle:hover {
+    scale: 1.4;
+}
+
+.dragging {
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.dragging .drag-handle {
+    scale: 1.4;
+    cursor: grabbing;
+}
+
 /* Tables with day groups and pencil mode */
 
 tr.group-row td {

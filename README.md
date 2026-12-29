@@ -121,6 +121,6 @@ Passwords are stored with argon2id. The cookie `bv_session` holds a random token
 
 Flags exist for diary days (`scope = 'day'`) and meals (`scope = 'food'`), linked through `diary_flag` and `food_flag`. The analysis uses every flag that occurs at least three times as a value of its own.
 
-Skills (`skill`) get one entry per day with 1 to 3 points in `skill_log`. The level comes from the sum of the points: from level n to n+1 it takes 5·n points (`skill_level` in `static/js/lib/skills.js`). Archived skills keep their entries but no longer show up for new entries.
+Skills (`skill`) get one entry per day with 1 to 3 points in `skill_log`. The level comes from the sum of the points: from level n to n+1 it takes 5·n points (`skill_level` in `static/js/lib/skills.js`). Archived skills keep their entries but no longer show up for new entries. The day list is sorted by dragging the colored dots, the order is stored in `skill.position`.
 
 Through `skill_link` a skill counts for others, e.g. Algorithmen for Programmieren and Uni. A skill gets the points of all skills that count for it on top, without a daily cap (`CONTRIB` in `api/skills.py`). There is only one level: a skill that others count for cannot count for another one itself. Notes on a skill are in `skill_note` and shown on `/skills/<id>`.
